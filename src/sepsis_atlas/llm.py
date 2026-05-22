@@ -68,8 +68,8 @@ def get_client() -> Any:
         _client = OpenAI(
             api_key="ollama",
             base_url="http://localhost:11434/v1",
-            timeout=600.0,
-            max_retries=2,
+            timeout=1800.0,
+            max_retries=1,
         )
         return _client
 
