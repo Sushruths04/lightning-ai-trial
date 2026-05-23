@@ -135,11 +135,7 @@ def run_cohort_enum(
     """Run stage-1 cohort enumeration. Returns (cohorts, llm_meta)."""
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    # cohort_enum only needs abstract + methods to find cohorts — not full tables.
-    # 10k chars ≈ 5k tokens. System prompt + schema ≈ 2k → 7k total.
-    # KV cache for 7k tokens (~896MB) fits in the remaining VRAM on 8GB GPU.
-    # 20k caused partial CPU offload (KV cache overflow) → multi-minute prefill.
-    _payload_cap = 10_000 if _is_ollama else 200_000
+    _payload_cap = 60_000 if _is_ollama else 200_000
 
     sys_prompt, prompt_id = _load_prompt("cohort_enum_v1.md")
     user_payload = {
@@ -151,12 +147,9 @@ def run_cohort_enum(
         + "\n\nReturn ONLY valid JSON matching this JSON Schema:\n"
         + _schema_hint(CohortEnumResponse)
     )
-    # /no_think disables Qwen3 reasoning mode: cuts avg output from ~9k to ~500
-    # tokens, making each call ~15x faster with no accuracy loss on this task.
     if _is_ollama:
         paper_label = paper_id.replace("_", " ")
         sys_prompt_with_schema = (
-            f"/no_think\n\n"
             f"IMPORTANT: The paper you are extracting from is '{paper_label}'. "
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
@@ -224,9 +217,7 @@ def run_predictor_extract(
 ) -> tuple[list[PredictorModelOut], dict]:
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    # 15k chars ≈ 7-8k tokens, stays within 16k context when thinking is off.
-    # 40k caused VRAM overflow on GPU → CPU fallback → 100× slowdown.
-    _payload_cap = 15_000 if _is_ollama else 200_000
+    _payload_cap = 60_000 if _is_ollama else 200_000
 
     sys_prompt, prompt_id = _load_prompt("predictor_extract_v1.md")
     user_payload = {
@@ -241,12 +232,6 @@ def run_predictor_extract(
         + "\n\nReturn ONLY valid JSON matching this JSON Schema:\n"
         + _schema_hint(PredictorExtractResponse)
     )
-    if _is_ollama:
-        # /no_think disables Qwen3 reasoning mode. Without this, thinking tokens
-        # can exhaust VRAM (7.5GB model + large KV cache > 8GB) causing extreme
-        # CPU fallback slowdown. _normalize_predictor_row() handles any field-name
-        # differences that thinking mode would otherwise fix.
-        sys_prompt_with_schema = "/no_think\n\n" + sys_prompt_with_schema
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
         {
