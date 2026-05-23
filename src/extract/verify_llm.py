@@ -282,7 +282,7 @@ def _input_hash(
 # truncated (truncation = model never sees the expected JSON format → verdict None).
 from sepsis_atlas.config import LLM_PROVIDER as _LLM_PROVIDER
 _IS_OLLAMA_VERIFIER = (_LLM_PROVIDER or "").strip().lower() == "ollama"
-_MAX_PAPER_CHARS = 30_000 if _IS_OLLAMA_VERIFIER else 150_000
+_MAX_PAPER_CHARS = 15_000 if _IS_OLLAMA_VERIFIER else 150_000
 
 
 def _table_to_text(table: dict) -> str:
@@ -408,6 +408,17 @@ def _parse_judge_response(raw: str) -> dict:
     if isinstance(verdict, str):
         verdict = verdict.strip().lower()
         obj["verdict"] = verdict
+    # Some models return {"status":"success",...} instead of {"verdict":"ok",...}
+    if verdict is None and obj.get("status"):
+        status = str(obj["status"]).strip().lower()
+        if status in ("success", "supported", "valid", "true"):
+            verdict = "ok"
+        elif status in ("partial", "inconclusive"):
+            verdict = "partial"
+        elif status in ("fail", "failed", "reject", "rejected", "false", "unsupported"):
+            verdict = "reject"
+        if verdict:
+            obj["verdict"] = verdict
     if verdict not in {"ok", "partial", "reject"}:
         import sys
         print(
@@ -568,7 +579,7 @@ def run_llm_judge(
         content = getattr(resp_obj.choices[0].message, "content", None)
         if not content:
             raise RuntimeError("verifier_llm: empty content")
-        if _is_ollama:
+        if _is_ollama and os.getenv("VERIFY_LLM_DEBUG"):
             import sys
             print(f"[verify_llm DEBUG] raw content={content[:400]!r}", file=sys.stderr, flush=True)
 
