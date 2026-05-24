@@ -282,7 +282,9 @@ def _input_hash(
 # truncated (truncation = model never sees the expected JSON format → verdict None).
 from sepsis_atlas.config import LLM_PROVIDER as _LLM_PROVIDER
 _IS_OLLAMA_VERIFIER = (_LLM_PROVIDER or "").strip().lower() == "ollama"
-_MAX_PAPER_CHARS = 15_000 if _IS_OLLAMA_VERIFIER else 150_000
+# 25k chars for Ollama — thinking is off so we get the full context budget for the paper.
+# 150k chars for Claude (Haiku 200k window).
+_MAX_PAPER_CHARS = 25_000 if _IS_OLLAMA_VERIFIER else 150_000
 
 
 def _table_to_text(table: dict) -> str:
@@ -585,15 +587,13 @@ def run_llm_judge(
         if not _is_ollama:
             call_kwargs["extra_body"] = {"anthropic_beta": "prompt-caching-2024-07-31"}
         # Ollama expects system content as a plain string, not a list of blocks.
+        # Thinking is disabled at the API level (think: False in llm.py), no prompt prefix needed.
         if _is_ollama:
             sys_blocks = messages[0]["content"]
             if isinstance(sys_blocks, list):
                 messages[0]["content"] = "\n\n".join(
                     b.get("text", "") for b in sys_blocks if isinstance(b, dict)
                 )
-            # Disable thinking mode — verifier just needs a verdict, not CoT.
-            if not messages[0]["content"].startswith("/no_think"):
-                messages[0]["content"] = "/no_think\n\n" + messages[0]["content"]
         resp_obj = _call_verify_llm(messages, model, **call_kwargs)
         latency_ms = int((time.time() - t0) * 1000)
 

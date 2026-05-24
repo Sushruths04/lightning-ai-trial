@@ -242,11 +242,13 @@ JSON conforming to the `rows` schema. Per-row fields:
 ## Anchor (REQUIRED per row)
 
 - `page` (int, 1-indexed page in the parsed paper).
-- `text` MUST be a verbatim substring of the parsed paper containing the
-  value(s) you're claiming. Use a complete sentence (in body text) or a
-  complete cell (in tables), NOT a number-only snippet. The longer and more
-  specific the substring, the easier it is for the resolver to disambiguate.
-  The verifier rejects rows whose `text` isn't substring-present in the paper.
+- `text` MUST be a verbatim substring of the parsed paper that contains the
+  **exact numeric value(s) you are reporting**. If you claim `effect_value=1.45`,
+  the string `"1.45"` must appear inside `anchor.text`. A table caption or
+  section title alone (e.g. `"Table 2"`, `"Results"`) is NOT a valid anchor —
+  use the full table row or sentence that contains the number
+  (e.g. `"SOFA score | 1.45 (1.10-1.92) | 0.008"`). The verifier rejects rows
+  whose anchor.text does not contain the claimed numbers.
 - `section` is the parent section name as it appears in the parsed paper
   (e.g. `"Results"`, `"Model Performance"`, `"Table 2"`). Used as a
   disambiguation tiebreaker when multiple offsets contain `text`.
@@ -264,7 +266,13 @@ is harmful because the LLM cannot see per-sentence bboxes.
 
 - "Not reported" → leave field `null` and set `field_status="not_reported"` if
   the predictor row itself is mostly empty, else `"partial"`.
-- Never invent CIs or p-values. If only a point estimate appears, leave CI null.
+- **Never invent numbers.** If a numeric field (effect_value, ci_lo, ci_hi,
+  p_value, auc, sens, spec) is not explicitly written in the paper, set it to
+  `null`. Do not infer, estimate, or calculate values not present verbatim.
+- **p_value inequalities:** If the paper states `p < 0.05` or `p ≤ 0.001`,
+  set `p_value` to `null` — do NOT output the boundary as a float (e.g. never
+  output `0.05` for `p < 0.05`). Only output a number when the paper gives
+  the exact value (e.g. `p = 0.023`).
 - Do **not** average, round, or convert across cohorts. Stay inside the cohort
   named in the input.
 - If the paper reports the same predictor for multiple cohorts, only emit rows

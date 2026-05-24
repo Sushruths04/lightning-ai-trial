@@ -8,6 +8,9 @@ Models: configurable via env (`MODEL_EXTRACT`, `MODEL_VERIFY`). Defaults to
 verify (see `sepsis_atlas.config`). OpenRouter forwards the
 `response_format={"type":"json_schema", ...}` payload to Anthropic Sonnet/Haiku
 4.5+ which support structured outputs natively.
+
+Ollama: thinking mode is disabled globally via `think: False` in the API body
+(see `sepsis_atlas.llm._OllamaClient`). No `/no_think` prompt prefix is used.
 """
 
 from __future__ import annotations
@@ -151,7 +154,6 @@ def run_cohort_enum(
     if _is_ollama:
         paper_label = paper_id.replace("_", " ")
         sys_prompt_with_schema = (
-            "/no_think\n\n"
             f"IMPORTANT: The paper you are extracting from is '{paper_label}'. "
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
@@ -166,6 +168,8 @@ def run_cohort_enum(
             "  • External validation cohorts (often named after their data source)\n"
             "If the paper analyzes 4 subgroups, output 4 cohort entries. "
             "A single Total Cohort entry is only correct when the paper truly has one undivided population.\n\n"
+            "CRITICAL — anchor.text: Must be the verbatim sentence or table row from the paper "
+            "that describes this cohort's population. Do NOT use only a section heading.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -256,12 +260,17 @@ def run_predictor_extract(
     )
     if _is_ollama:
         sys_prompt_with_schema = (
-            "/no_think\n\n"
-            "IMPORTANT — p_value field: If the paper reports an INEQUALITY "
-            "(e.g. 'p < 0.05', 'p ≤ 0.05', 'p < 0.001'), set p_value to null. "
-            "NEVER convert an inequality to its boundary (do NOT output 0.05 for 'p < 0.05'). "
-            "Only output a numeric p_value when the paper gives the exact value "
-            "(e.g. p = 0.023, p = 0.007).\n\n"
+            "CRITICAL — anchor.text: Must contain the EXACT numeric value(s) you are "
+            "reporting. A table caption or section header alone (e.g. 'Table 2', 'Results') "
+            "is NOT valid. Use the full table row or sentence that contains the number "
+            "(e.g. 'SOFA score | 1.45 (1.10-1.92) | 0.008'). If effect_value=1.45 then "
+            "'1.45' must appear inside anchor.text.\n\n"
+            "CRITICAL — null for absent values: If a numeric field (effect_value, ci_lo, "
+            "ci_hi, p_value, auc) is NOT explicitly written in the paper, set it to null. "
+            "Never infer, estimate, or calculate a value not present verbatim.\n\n"
+            "CRITICAL — p_value inequalities: If the paper says 'p < 0.05' or 'p ≤ 0.001', "
+            "set p_value to null. Only output a number when the paper gives the EXACT value "
+            "(e.g. p = 0.023). Never convert an inequality boundary to a float.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -301,11 +310,9 @@ def run_predictor_extract(
         except json.JSONDecodeError:
             pass
     if _is_ollama and not stripped:
-        # Model exhausted token budget on <think> and returned no JSON.
-        # Retry once with /no_think to skip reasoning and get the answer directly.
+        # Empty response (model returned nothing parseable). Retry once.
         import sys as _sys
-        print("[predictor_extract] empty response after stripping, retrying with /no_think", file=_sys.stderr, flush=True)
-        messages[0]["content"] = "/no_think\n\n" + messages[0]["content"]
+        print("[predictor_extract] empty response after stripping, retrying", file=_sys.stderr, flush=True)
         t1 = time.time()
         resp = _call_predictor_extract(
             messages, model, response_format=rf, temperature=0,
