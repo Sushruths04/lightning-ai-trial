@@ -116,6 +116,49 @@ def _slim_paper(paper_json: dict) -> dict:
     return {k: v for k, v in paper_json.items() if k not in ("full_text", "offsets")}
 
 
+def _paper_as_text(paper_json: dict) -> str:
+    """Convert paper to a compact plain-text representation.
+
+    The key insight: table JSON metadata (bounding boxes, row/col coordinates)
+    inflates each paper from ~30-50k chars of actual text to 130-270k chars of
+    JSON. Rendering tables as pipe-separated text reduces Luo_2022 from 100k
+    table JSON → 3k table text, bringing all papers within the 55k context cap
+    without filtering any sections (Introduction, Discussion, all included).
+    """
+    parts = []
+    title = paper_json.get("title", "")
+    if title:
+        parts.append(f"TITLE: {title}")
+
+    # All sections — keep everything, no filtering. Sections are untitled in
+    # most parsed papers so we cannot filter by name anyway.
+    for sec in paper_json.get("sections") or []:
+        text = (sec.get("text") or "").strip()
+        if not text:
+            continue
+        header = sec.get("title", "")
+        parts.append((f"[{header}]\n" if header else "") + text)
+
+    # Tables rendered as pipe-separated plain text (not JSON).
+    for i, tbl in enumerate(paper_json.get("tables") or []):
+        cells = tbl.get("cells") or []
+        if not cells:
+            continue
+        rows: dict = {}
+        for c in cells:
+            rows.setdefault(int(c.get("row", 0)), []).append(
+                (int(c.get("col", 0)), str(c.get("text", "")))
+            )
+        lines = [
+            " | ".join(t for _, t in sorted(rows[r], key=lambda x: x[0]))
+            for r in sorted(rows)
+        ]
+        page = tbl.get("page", "?")
+        parts.append(f"--- TABLE {i+1} (page {page}) ---\n" + "\n".join(lines))
+
+    return "\n\n".join(parts)
+
+
 def _check_resp(resp, stage: str) -> str:
     """Raise a useful error when OpenRouter returns no choices (timeout etc.)."""
     if not getattr(resp, "choices", None):
@@ -179,15 +222,22 @@ def run_cohort_enum(
             "that describes this cohort's population size (N). Do NOT use only a section heading.\n\n"
             + sys_prompt_with_schema
         )
+    if _is_ollama:
+        # Use compact text format — renders tables as pipe-separated text instead
+        # of JSON, cutting paper size from 130-270k → 29-57k chars (full paper visible).
+        paper_text = _paper_as_text(paper_json)
+        user_content = (
+            f"Enumerate cohorts for paper_id={paper_id!r}. Return JSON.\n\n"
+            + paper_text[:_payload_cap]
+        )
+    else:
+        user_content = (
+            "Enumerate cohorts for the parsed paper below. Return JSON.\n\n"
+            + json.dumps(user_payload)[:_payload_cap]
+        )
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
-        {
-            "role": "user",
-            "content": (
-                "Enumerate cohorts for the parsed paper below. Return JSON.\n\n"
-                + json.dumps(user_payload)[:_payload_cap]
-            ),
-        },
+        {"role": "user", "content": user_content},
     ]
     rf = _json_object_format()
     t0 = time.time()
@@ -288,17 +338,26 @@ def run_predictor_extract(
             "(e.g. p = 0.023). Never convert an inequality boundary to a float.\n\n"
             + sys_prompt_with_schema
         )
+    if _is_ollama:
+        paper_text = _paper_as_text(paper_json)
+        user_content = (
+            f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r} "
+            f"(label: {cohort.cohort_label!r}). "
+            "Only emit rows whose anchor text is from the section/table reporting "
+            "this cohort. Return JSON.\n\n"
+            f"paper_id: {paper_id}\n\n"
+            + paper_text[:_payload_cap]
+        )
+    else:
+        user_content = (
+            f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r}. "
+            "Only emit rows whose anchor text is from the section/table reporting "
+            "this cohort. Return JSON.\n\n"
+            + json.dumps(user_payload)[:_payload_cap]
+        )
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
-        {
-            "role": "user",
-            "content": (
-                f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r}. "
-                "Only emit rows whose anchor text is from the section/table reporting "
-                "this cohort. Return JSON.\n\n"
-                + json.dumps(user_payload)[:_payload_cap]
-            ),
-        },
+        {"role": "user", "content": user_content},
     ]
     rf = _json_object_format()
     t0 = time.time()
