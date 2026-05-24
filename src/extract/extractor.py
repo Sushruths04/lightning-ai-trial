@@ -361,6 +361,11 @@ def run_predictor_extract(
     ]
     rf = _json_object_format()
     t0 = time.time()
+    # Cap output tokens for Ollama: prevents context-window overflow when the model
+    # tries to emit too many rows. 12000 tokens ≈ 35-50 rows, more than enough per cohort.
+    # Without this cap, qwen3.5:9b generated 19k tokens for Cilloniz Total Cohort,
+    # exceeding the 32768 context window and producing truncated/invalid JSON.
+    _max_tokens = 12000 if _is_ollama else None
     resp = _call_predictor_extract(
         messages,
         model,
@@ -369,6 +374,7 @@ def run_predictor_extract(
         run_id=run_id,
         paper_id=paper_id,
         prompt_id=prompt_id,
+        **({"max_tokens": _max_tokens} if _max_tokens else {}),
     )
     latency_ms = int((time.time() - t0) * 1000)
     raw = _check_resp(resp, "predictor_extract")
