@@ -400,8 +400,20 @@ def _parse_judge_response(raw: str) -> dict:
         )
     try:
         obj, _end = json.JSONDecoder().raw_decode(body[start:])
-    except json.JSONDecodeError as e:
-        raise ValueError(f"verifier_llm: non-JSON response ({e}): {raw[:200]!r}") from e
+    except json.JSONDecodeError:
+        # Truncated JSON — try regex extraction of key fields
+        import re as _re
+        _verdict_m = _re.search(r'"verdict"\s*:\s*"(ok|partial|reject)"', body)
+        _score_m = _re.search(r'"score"\s*:\s*([0-9.]+)', body)
+        _rat_m = _re.search(r'"rationale"\s*:\s*"([^"]{0,300})', body)
+        if _verdict_m:
+            obj = {
+                "verdict": _verdict_m.group(1),
+                "score": float(_score_m.group(1)) if _score_m else 0.5,
+                "rationale": (_rat_m.group(1) if _rat_m else "") + " [truncated]",
+            }
+        else:
+            raise ValueError(f"verifier_llm: non-JSON response: {raw[:200]!r}")
     if not isinstance(obj, dict):
         raise ValueError(f"verifier_llm: expected JSON object, got {type(obj)}")
     verdict = obj.get("verdict")

@@ -179,7 +179,14 @@ def run_cohort_enum(
     )
     latency_ms = int((time.time() - t0) * 1000)
     raw = _check_resp(resp, "cohort_enum")
-    raw_obj = json.loads(_strip_fences(raw))
+    stripped = _strip_fences(raw)
+    if not stripped or not stripped.strip():
+        raw_obj = {"cohorts": []}
+    else:
+        try:
+            raw_obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            raw_obj = {"cohorts": []}
     raw_obj = _normalize_cohort_enum(raw_obj)
     if _is_ollama:
         paper_label = paper_id.replace("_", " ")
@@ -340,6 +347,17 @@ def _normalize_cohort_enum(obj) -> dict:
             )
         # paper_ref: filled at call site if absent — pass through
         c.setdefault("paper_ref", "")
+        # mortality_rate_pct: strip "%" suffix and pipe-separated alternatives
+        mrp = c.get("mortality_rate_pct")
+        if isinstance(mrp, str):
+            import re as _re2
+            first = _re2.split(r"[|,]", mrp)[0].strip()
+            cleaned = _re2.sub(r"[^0-9.\-eE]", "", first)
+            try:
+                c["mortality_rate_pct"] = float(cleaned)
+            except (ValueError, TypeError):
+                c["mortality_rate_pct"] = None
+
         # anchor
         if not isinstance(c.get("anchor"), dict):
             text = (
@@ -351,8 +369,11 @@ def _normalize_cohort_enum(obj) -> dict:
             page = int(c.pop("anchor_page", None) or c.pop("page", None) or 1)
             c["anchor"] = {"text": str(text), "page": page}
         else:
-            c["anchor"].setdefault("text", "")
-            c["anchor"].setdefault("page", 1)
+            # setdefault won't replace None — fix explicitly
+            if not c["anchor"].get("text"):
+                c["anchor"]["text"] = ""
+            if not c["anchor"].get("page"):
+                c["anchor"]["page"] = 1
     return obj
 
 
@@ -369,8 +390,8 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
     row["cohort_id"] = cohort_id
     row.pop("cohort", None)
 
-    # predictors (required string): map singular + common aliases
-    if "predictors" not in row:
+    # predictors (required string): map singular + common aliases; handle None
+    if not row.get("predictors"):
         row["predictors"] = (
             row.pop("predictor", None)
             or row.pop("predictor_name", None)
@@ -378,6 +399,8 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
             or ""
         )
     row.pop("predictor", None)
+    if row["predictors"] is None:
+        row["predictors"] = ""
 
     # outcome (required string): map common aliases
     if "outcome" not in row:
@@ -388,14 +411,46 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
             or ""
         )
 
-    # p_value: strip asterisks, significance markers; cast to float
+    # p_value: strip asterisks/markers, handle lists → take first element
     pv = row.get("p_value")
+    if isinstance(pv, list):
+        pv = pv[0] if pv else None
+        row["p_value"] = pv
     if isinstance(pv, str):
         cleaned = _re.sub(r"[^0-9.\-eE]", "", pv.lstrip("<>≤≥ "))
         try:
             row["p_value"] = float(cleaned)
         except (ValueError, TypeError):
             row["p_value"] = None
+
+    # effect_value: handle list → take first element
+    ev = row.get("effect_value")
+    if isinstance(ev, list):
+        row["effect_value"] = ev[0] if ev else None
+
+    # effect_type: model sometimes emits "OR, AUROC" — take the first valid literal
+    _VALID_EFFECT_TYPES = {"OR", "HR", "RR", "AUC", "AUROC", "cutoff", "mean_diff", "c_index", "other"}
+    et = row.get("effect_type")
+    if isinstance(et, str) and et not in _VALID_EFFECT_TYPES:
+        for part in _re.split(r"[,/|]", et):
+            candidate = part.strip()
+            if candidate in _VALID_EFFECT_TYPES:
+                row["effect_type"] = candidate
+                break
+        else:
+            row["effect_type"] = "other"
+
+    # auc / auc_ci_lo / auc_ci_hi: model sometimes emits comma-separated strings → take first
+    for _auc_field in ("auc", "auc_ci_lo", "auc_ci_hi"):
+        _v = row.get(_auc_field)
+        if isinstance(_v, str) and "," in _v:
+            first_part = _v.split(",")[0].strip()
+            try:
+                row[_auc_field] = float(first_part)
+            except (ValueError, TypeError):
+                row[_auc_field] = None
+        elif isinstance(_v, list):
+            row[_auc_field] = _v[0] if _v else None
 
     # effect_size_str (required string): build from numerics if absent — after p_value is cleaned
     if not row.get("effect_size_str"):
@@ -419,8 +474,10 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
         page = int(row.pop("anchor_page", None) or row.pop("page", None) or 1)
         row["anchor"] = {"text": str(text), "page": page}
     else:
-        row["anchor"].setdefault("text", "")
-        row["anchor"].setdefault("page", 1)
+        if not row["anchor"].get("text"):
+            row["anchor"]["text"] = ""
+        if not row["anchor"].get("page"):
+            row["anchor"]["page"] = 1
 
     return row
 
