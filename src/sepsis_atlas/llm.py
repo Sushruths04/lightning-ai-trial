@@ -113,11 +113,11 @@ def get_client() -> Any:
 
                         body_json = _json.dumps(body, ensure_ascii=False)
                         result = _sp.run(
-                            ["curl", "-s", "--max-time", "600",
+                            ["curl", "-s", "--max-time", "1200",
                              f"{_OLLAMA_BASE}/api/chat",
                              "-d", "@-"],
                             input=body_json,
-                            capture_output=True, text=True, timeout=600,
+                            capture_output=True, text=True, timeout=1200,
                         )
                         result.check_returncode()
                         data = _json.loads(result.stdout)
