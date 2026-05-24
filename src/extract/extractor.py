@@ -139,7 +139,7 @@ def run_cohort_enum(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 35_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 55_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("cohort_enum_v1.md")
     user_payload = {
@@ -160,16 +160,20 @@ def run_cohort_enum(
             f"'Author 2001' or 'Smith 2024'.\n\n"
             "CRITICAL — enumerate ALL distinct patient subgroups as SEPARATE cohorts. "
             "Do NOT collapse multiple subgroups into one entry. Look specifically for:\n"
-            "  • Severity strata: sepsis vs septic shock; mild/moderate/severe\n"
-            "  • Setting strata: ICU vs ward vs ED vs community\n"
-            "  • Age strata: adult vs pediatric; age quartiles\n"
-            "  • Time strata: different enrollment periods or validation cohorts\n"
-            "  • Outcome strata: survivor vs non-survivor subgroups\n"
-            "  • External validation cohorts (often named after their data source)\n"
-            "If the paper analyzes 4 subgroups, output 4 cohort entries. "
-            "A single Total Cohort entry is only correct when the paper truly has one undivided population.\n\n"
+            "  • Dataset splits: derivation vs validation, training vs test, internal vs external\n"
+            "  • Site splits: Hospital A vs Hospital B, multi-centre vs single-centre\n"
+            "  • Setting splits: ICU vs ward vs ED vs community-acquired\n"
+            "  • Severity splits: sepsis vs septic shock; mild/moderate/severe\n"
+            "  • Age splits: adult vs pediatric cohorts\n"
+            "  • Time splits: different enrollment periods\n"
+            "  • Exclusion-defined subsets: 'non-ICU subset', 'patients without X'\n"
+            "If the paper analyzes 4 subgroups with separate results tables, output 4 cohorts.\n\n"
+            "CRITICAL — do NOT split by outcome: A table showing 'Survivors vs Non-survivors' "
+            "or 'Death group vs Survival group' describes ONE cohort split by outcome — do NOT "
+            "emit separate cohorts for survivors and non-survivors. Only split when patients "
+            "were ENROLLED separately (different sites, datasets, or inclusion criteria).\n\n"
             "CRITICAL — anchor.text: Must be the verbatim sentence or table row from the paper "
-            "that describes this cohort's population. Do NOT use only a section heading.\n\n"
+            "that describes this cohort's population size (N). Do NOT use only a section heading.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -260,6 +264,14 @@ def run_predictor_extract(
     )
     if _is_ollama:
         sys_prompt_with_schema = (
+            "CRITICAL — extract EVERY row from EVERY table: Walk each results table "
+            "row by row without skipping. If a table has 20 predictor rows, emit 20 rows. "
+            "Do NOT stop after the first few 'interesting' variables. Baseline characteristics "
+            "(age, sex, SOFA, lactate, comorbidities, vital signs) with a p-value or test "
+            "statistic each count as a row. Every model column (Model 1 unadjusted, "
+            "Model 2 adjusted) is a separate row per predictor. "
+            "Symmetry: if predictor A has rows for Model 1 and Model 2, then predictor B "
+            "in the same table must also have rows for Model 1 and Model 2.\n\n"
             "CRITICAL — anchor.text: Must contain the EXACT numeric value(s) you are "
             "reporting. A table caption or section header alone (e.g. 'Table 2', 'Results') "
             "is NOT valid. Use the full table row or sentence that contains the number "

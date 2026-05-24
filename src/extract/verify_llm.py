@@ -282,9 +282,9 @@ def _input_hash(
 # truncated (truncation = model never sees the expected JSON format → verdict None).
 from sepsis_atlas.config import LLM_PROVIDER as _LLM_PROVIDER
 _IS_OLLAMA_VERIFIER = (_LLM_PROVIDER or "").strip().lower() == "ollama"
-# 25k chars for Ollama — thinking is off so we get the full context budget for the paper.
+# 30k chars for Ollama — thinking is off so full context is available for the paper.
 # 150k chars for Claude (Haiku 200k window).
-_MAX_PAPER_CHARS = 25_000 if _IS_OLLAMA_VERIFIER else 150_000
+_MAX_PAPER_CHARS = 30_000 if _IS_OLLAMA_VERIFIER else 150_000
 
 
 def _table_to_text(table: dict) -> str:

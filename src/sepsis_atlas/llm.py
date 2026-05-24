@@ -94,12 +94,21 @@ def get_client() -> Any:
                         kwargs.pop("extra_body", {})
                         max_tokens = kwargs.pop("max_tokens", None)
 
+                        # Estimate token count from message char length (~4 chars/token).
+                        # Use a minimum of 32768 (qwen3.5:9b max) so large payloads
+                        # don't get silently truncated. num_predict=0 means unlimited.
+                        _msg_chars = sum(
+                            len(m.get("content", "") if isinstance(m.get("content"), str)
+                                else " ".join(b.get("text","") for b in m.get("content",[]) if isinstance(b,dict)))
+                            for m in messages
+                        )
+                        _ctx = min(32768, max(16384, _msg_chars // 3 + 4096))
                         body = {
                             "model": model,
                             "messages": messages,
                             "stream": False,
                             "think": False,
-                            "options": {"num_ctx": 32768, "num_predict": max_tokens or 0},
+                            "options": {"num_ctx": _ctx, "num_predict": max_tokens or 0},
                         }
 
                         body_json = _json.dumps(body, ensure_ascii=False)
