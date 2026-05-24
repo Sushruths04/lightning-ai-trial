@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import uuid
 import hashlib
@@ -65,12 +66,73 @@ def get_client() -> Any:
         return _client
 
     if provider == "ollama":
-        _client = OpenAI(
-            api_key="ollama",
-            base_url="http://localhost:11434/v1",
-            timeout=1800.0,
-            max_retries=1,
+        import subprocess as _sp
+        import json as _json
+        from types import SimpleNamespace as _SN
+
+        _OLLAMA_BASE = "http://localhost:11434"
+
+        # Warm up: load the model into VRAM with a tiny request so the
+        # first real (large) prompt doesn't trigger a runner crash.
+        _warm_model = os.getenv("MODEL_EXTRACT") or "qwen3.5:9b"
+        _sp.run(
+            ["curl", "-s", "--max-time", "60",
+             f"{_OLLAMA_BASE}/api/generate",
+             "-d", _json.dumps({"model": _warm_model, "prompt": "hello", "stream": False})],
+            capture_output=True, timeout=90,
         )
+
+        class _OllamaClient:
+            class _Chat:
+                class _Completions:
+                    def create(self, **kwargs):
+                        model = kwargs.pop("model", _warm_model)
+                        messages = kwargs.pop("messages", [])
+                        rf = kwargs.pop("response_format", None)
+                        kwargs.pop("stream", None)
+                        kwargs.pop("temperature", None)
+                        kwargs.pop("extra_body", {})
+                        max_tokens = kwargs.pop("max_tokens", None)
+
+                        body = {
+                            "model": model,
+                            "messages": messages,
+                            "stream": False,
+                            "think": False,
+                            "options": {"num_ctx": 32768, "num_predict": max_tokens or 0},
+                        }
+
+                        body_json = _json.dumps(body, ensure_ascii=False)
+                        result = _sp.run(
+                            ["curl", "-s", "--max-time", "600",
+                             f"{_OLLAMA_BASE}/api/chat",
+                             "-d", "@-"],
+                            input=body_json,
+                            capture_output=True, text=True, timeout=600,
+                        )
+                        result.check_returncode()
+                        data = _json.loads(result.stdout)
+                        msg = data.get("message") or {}
+                        content = (msg.get("content") or "").strip()
+                        prompt_tokens = (data.get("prompt_eval_count") or 0)
+                        completion_tokens = (data.get("eval_count") or 0)
+                        return _SN(
+                            choices=[_SN(
+                                message=_SN(content=content, refusal=None),
+                                finish_reason="stop",
+                            )],
+                            usage=_SN(
+                                prompt_tokens=prompt_tokens,
+                                completion_tokens=completion_tokens,
+                                total_cost=0.0,
+                            ),
+                            error=None,
+                            model_extra={},
+                        )
+                completions = _Completions()
+            chat = _Chat()
+
+        _client = _OllamaClient()
         return _client
 
     # Default: OpenRouter via OpenAI client.

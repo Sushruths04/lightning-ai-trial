@@ -1,0 +1,482 @@
+{
+  "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+  "started_ts": "2026-05-24T16:27:12.963944Z",
+  "ended_ts": "2026-05-24T19:03:18.257564Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "qwen3.5:9b",
+  "model_verify": "qwen3.5:9b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Baloch_2022",
+    "Besen_2016",
+    "Bidart_2024",
+    "Cao_2021",
+    "Chen_2021",
+    "Cilloniz_2019",
+    "Holanda_2020",
+    "Kochkin_2021",
+    "Koozi_2023",
+    "Kozlov_2022",
+    "Li_2020",
+    "Li_2024",
+    "Liu_2019",
+    "Luo_2022",
+    "Park_2022",
+    "Ren_2022",
+    "Roh_2019",
+    "Schlapbach_2018",
+    "Suttapanit_2022",
+    "Tang_2025",
+    "Tartaglia_2021",
+    "Todi_2024",
+    "Varga_2024",
+    "Wang_2020",
+    "Wen_2019",
+    "Zhang_2019"
+  ],
+  "results": [
+    {
+      "file_stem": "Baloch_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 10,
+      "verdict_counts": {
+        "ok": 9,
+        "partial": 1,
+        "reject": 1
+      },
+      "anchor_resolved": 11,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.062702,
+      "latency_ms_total": 187556,
+      "errors": []
+    },
+    {
+      "file_stem": "Besen_2016",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 7,
+      "n_rows": 86,
+      "verdict_counts": {
+        "ok": 53,
+        "partial": 8,
+        "reject": 32
+      },
+      "anchor_resolved": 88,
+      "anchor_missed": 5,
+      "cost_usd_total": 0.333917,
+      "latency_ms_total": 1377257,
+      "errors": []
+    },
+    {
+      "file_stem": "Bidart_2024",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 2,
+      "n_rows": 50,
+      "verdict_counts": {
+        "ok": 34,
+        "partial": 5,
+        "reject": 13
+      },
+      "anchor_resolved": 52,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.314599,
+      "latency_ms_total": 840661,
+      "errors": []
+    },
+    {
+      "file_stem": "Cao_2021",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 4,
+      "n_rows": 5,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 1,
+        "reject": 4
+      },
+      "anchor_resolved": 9,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.023948999999999998,
+      "latency_ms_total": 166523,
+      "errors": []
+    },
+    {
+      "file_stem": "Chen_2021",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 7,
+      "n_rows": 11,
+      "verdict_counts": {
+        "ok": 6,
+        "partial": 2,
+        "reject": 10
+      },
+      "anchor_resolved": 18,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.10952699999999999,
+      "latency_ms_total": 437697,
+      "errors": []
+    },
+    {
+      "file_stem": "Cilloniz_2019",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 5,
+      "n_rows": 15,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 2,
+        "reject": 14
+      },
+      "anchor_resolved": 20,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.051221,
+      "latency_ms_total": 418889,
+      "errors": [
+        "verify_cohort Cilloniz 2019  Septic Shock Subset: ValueError('verifier_llm: invalid verdict None')"
+      ]
+    },
+    {
+      "file_stem": "Holanda_2020",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 13,
+      "verdict_counts": {
+        "ok": 12,
+        "partial": 0,
+        "reject": 2
+      },
+      "anchor_resolved": 13,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.07944899999999999,
+      "latency_ms_total": 236058,
+      "errors": []
+    },
+    {
+      "file_stem": "Kochkin_2021",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 2,
+      "verdict_counts": {
+        "ok": 2,
+        "partial": 1,
+        "reject": 0
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 2,
+      "cost_usd_total": 0.02106,
+      "latency_ms_total": 108516,
+      "errors": []
+    },
+    {
+      "file_stem": "Koozi_2023",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 2,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 1,
+        "partial": 0,
+        "reject": 1
+      },
+      "anchor_resolved": 2,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.011941999999999998,
+      "latency_ms_total": 51285,
+      "errors": []
+    },
+    {
+      "file_stem": "Kozlov_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 1,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.007346999999999999,
+      "latency_ms_total": 40134,
+      "errors": [
+        "predictor_extract Kozlov 2022 Abdominal Sepsis Total Cohort: 2 validation errors for PredictorExtractResponse\nrows.5.outcome_type\n  Input should be 'mortality', 'readmission', 'los', 'organ_failure' or 'other' [type=literal_error, input_value='myocardial dysfunction', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nrows.6.outcome_type\n  Input should be 'mortality', 'readmission', 'los', 'organ_failure' or 'other' [type=literal_error, input_value='monitoring indication', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      ]
+    },
+    {
+      "file_stem": "Li_2020",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 20,
+      "verdict_counts": {
+        "ok": 11,
+        "partial": 3,
+        "reject": 7
+      },
+      "anchor_resolved": 21,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.116533,
+      "latency_ms_total": 394975,
+      "errors": []
+    },
+    {
+      "file_stem": "Li_2024",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 8,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 0,
+        "reject": 5
+      },
+      "anchor_resolved": 9,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.054072999999999996,
+      "latency_ms_total": 168839,
+      "errors": []
+    },
+    {
+      "file_stem": "Liu_2019",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 1,
+        "reject": 0
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.0051990000000000005,
+      "latency_ms_total": 23266,
+      "errors": [
+        "predictor_extract Liu 2019 MIMIC III Total Cohort: 1 validation error for PredictorExtractResponse\nrows.13.cutoff\n  Input should be a valid string [type=string_type, input_value=3.225, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      ]
+    },
+    {
+      "file_stem": "Luo_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 0,
+        "reject": 1
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.005337,
+      "latency_ms_total": 28081,
+      "errors": []
+    },
+    {
+      "file_stem": "Park_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 2,
+      "n_rows": 20,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 0,
+        "reject": 18
+      },
+      "anchor_resolved": 9,
+      "anchor_missed": 13,
+      "cost_usd_total": 0.029033,
+      "latency_ms_total": 287384,
+      "errors": []
+    },
+    {
+      "file_stem": "Ren_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 3,
+      "n_rows": 15,
+      "verdict_counts": {
+        "ok": 2,
+        "partial": 2,
+        "reject": 14
+      },
+      "anchor_resolved": 18,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.10118100000000001,
+      "latency_ms_total": 260284,
+      "errors": []
+    },
+    {
+      "file_stem": "Roh_2019",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 28,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 6,
+        "reject": 19
+      },
+      "anchor_resolved": 29,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.169076,
+      "latency_ms_total": 417186,
+      "errors": []
+    },
+    {
+      "file_stem": "Schlapbach_2018",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 32,
+      "verdict_counts": {
+        "ok": 33,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 27,
+      "anchor_missed": 6,
+      "cost_usd_total": 0.071772,
+      "latency_ms_total": 510791,
+      "errors": []
+    },
+    {
+      "file_stem": "Suttapanit_2022",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 1,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.005641,
+      "latency_ms_total": 29460,
+      "errors": [
+        "predictor_extract Suttapanit 2022 Total Cohort: 4 validation errors for PredictorExtractResponse\nrows.0.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.1.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.2.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.3.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      ]
+    },
+    {
+      "file_stem": "Tang_2025",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 6,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 0,
+        "reject": 3
+      },
+      "anchor_resolved": 5,
+      "anchor_missed": 2,
+      "cost_usd_total": 0.038688999999999994,
+      "latency_ms_total": 125590,
+      "errors": []
+    },
+    {
+      "file_stem": "Tartaglia_2021",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 15,
+      "verdict_counts": {
+        "ok": 13,
+        "partial": 0,
+        "reject": 3
+      },
+      "anchor_resolved": 15,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.012475,
+      "latency_ms_total": 360781,
+      "errors": []
+    },
+    {
+      "file_stem": "Todi_2024",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 4,
+      "n_rows": 36,
+      "verdict_counts": {
+        "ok": 7,
+        "partial": 8,
+        "reject": 25
+      },
+      "anchor_resolved": 40,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.22861699999999996,
+      "latency_ms_total": 625510,
+      "errors": []
+    },
+    {
+      "file_stem": "Varga_2024",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 1,
+      "n_rows": 26,
+      "verdict_counts": {
+        "ok": 17,
+        "partial": 3,
+        "reject": 7
+      },
+      "anchor_resolved": 27,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.072421,
+      "latency_ms_total": 322657,
+      "errors": []
+    },
+    {
+      "file_stem": "Wang_2020",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 6,
+      "n_rows": 17,
+      "verdict_counts": {
+        "ok": 14,
+        "partial": 0,
+        "reject": 9
+      },
+      "anchor_resolved": 22,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.116051,
+      "latency_ms_total": 321788,
+      "errors": [
+        "predictor_extract Wang 2020  CCCST Community-acquired Sepsis Cohort: 16 validation errors for PredictorExtractResponse\nrows.0.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.1.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.2.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.3.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.4.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.5.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.6.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.7.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.8.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.9.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.10.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.11.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.12.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.13.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.14.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.15.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      ]
+    },
+    {
+      "file_stem": "Wen_2019",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 3,
+      "n_rows": 26,
+      "verdict_counts": {
+        "ok": 26,
+        "partial": 1,
+        "reject": 2
+      },
+      "anchor_resolved": 22,
+      "anchor_missed": 7,
+      "cost_usd_total": 0.018106999999999998,
+      "latency_ms_total": 364679,
+      "errors": []
+    },
+    {
+      "file_stem": "Zhang_2019",
+      "run_id": "f183d790-30b5-48ac-8fb5-6754d26e3e48",
+      "n_cohorts": 3,
+      "n_rows": 30,
+      "verdict_counts": {
+        "ok": 15,
+        "partial": 2,
+        "reject": 16
+      },
+      "anchor_resolved": 32,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.14107399999999998,
+      "latency_ms_total": 569826,
+      "errors": []
+    }
+  ],
+  "totals": {
+    "n_cohorts": 62,
+    "n_rows": 471,
+    "cost_usd": 2.200992,
+    "latency_ms": 8675673,
+    "verdict_counts": {
+      "ok": 281,
+      "partial": 46,
+      "reject": 206
+    }
+  }
+}

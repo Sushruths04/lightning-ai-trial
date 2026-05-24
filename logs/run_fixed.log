@@ -1,0 +1,59 @@
+[run]  Baloch_2022
+[done] Baloch_2022: cohorts=1 rows=10
+[run]  Besen_2016
+[done] Besen_2016: cohorts=7 rows=86
+[run]  Bidart_2024
+[done] Bidart_2024: cohorts=2 rows=50
+[run]  Cao_2021
+[done] Cao_2021: cohorts=4 rows=5
+[run]  Chen_2021
+[done] Chen_2021: cohorts=7 rows=11
+[run]  Cilloniz_2019
+[verify_llm DEBUG] invalid verdict=None  raw='{"supported_atoms": ["cohort_id", "cohort_size_n", "population_description", "population_location"], "contradicted_atoms": [], "rationale": "The source explicitly states that 61 patients presented with septic shock at admission within the study cohort at Hospital Clinic of Barcelona. It implies thei'
+[fail] Cilloniz_2019: errors=["verify_cohort Cilloniz 2019  Septic Shock Subset: ValueError('verifier_llm: invalid verdict None')"] — not checkpointed, will retry
+[run]  Holanda_2020
+[done] Holanda_2020: cohorts=1 rows=13
+[run]  Kochkin_2021
+[done] Kochkin_2021: cohorts=1 rows=2
+[run]  Koozi_2023
+[done] Koozi_2023: cohorts=2 rows=0
+[run]  Kozlov_2022
+[fail] Kozlov_2022: errors=["predictor_extract Kozlov 2022 Abdominal Sepsis Total Cohort: 2 validation errors for PredictorExtractResponse\nrows.5.outcome_type\n  Input should be 'mortality', 'readmission', 'los', 'organ_failure' or 'other' [type=literal_error, input_value='myocardial dysfunction', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nrows.6.outcome_type\n  Input should be 'mortality', 'readmission', 'los', 'organ_failure' or 'other' [type=literal_error, input_value='monitoring indication', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"] — not checkpointed, will retry
+[run]  Li_2020
+[done] Li_2020: cohorts=1 rows=20
+[run]  Li_2024
+[done] Li_2024: cohorts=1 rows=8
+[run]  Liu_2019
+[fail] Liu_2019: errors=['predictor_extract Liu 2019 MIMIC III Total Cohort: 1 validation error for PredictorExtractResponse\nrows.13.cutoff\n  Input should be a valid string [type=string_type, input_value=3.225, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type'] — not checkpointed, will retry
+[run]  Luo_2022
+[done] Luo_2022: cohorts=1 rows=0
+[run]  Park_2022
+[done] Park_2022: cohorts=2 rows=20
+[run]  Ren_2022
+[done] Ren_2022: cohorts=3 rows=15
+[run]  Roh_2019
+[done] Roh_2019: cohorts=1 rows=28
+[run]  Schlapbach_2018
+[done] Schlapbach_2018: cohorts=1 rows=32
+[run]  Suttapanit_2022
+[fail] Suttapanit_2022: errors=["predictor_extract Suttapanit 2022 Total Cohort: 4 validation errors for PredictorExtractResponse\nrows.0.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.1.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.2.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.3.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 107.12172882258892,...'TOPLEFT', 'page_no': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"] — not checkpointed, will retry
+[run]  Tang_2025
+[done] Tang_2025: cohorts=1 rows=6
+[run]  Tartaglia_2021
+[done] Tartaglia_2021: cohorts=1 rows=15
+[run]  Todi_2024
+[done] Todi_2024: cohorts=4 rows=36
+[run]  Varga_2024
+[done] Varga_2024: cohorts=1 rows=26
+[run]  Wang_2020
+[fail] Wang_2020: errors=["predictor_extract Wang 2020  CCCST Community-acquired Sepsis Cohort: 16 validation errors for PredictorExtractResponse\nrows.0.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.1.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.2.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.3.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.4.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.5.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.6.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.7.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.8.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.9.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.10.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.11.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.12.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.13.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.14.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nrows.15.anchor.bbox\n  Input should be a valid list [type=list_type, input_value={'l': 362.0, 't': 200.0, 'r': 500.0, 'b': 190.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"] — not checkpointed, will retry
+[run]  Wen_2019
+[done] Wen_2019: cohorts=3 rows=26
+[run]  Zhang_2019
+[done] Zhang_2019: cohorts=3 rows=30
+/home/zeus/content/sepsis/lightning-ai-trial/src/extract/run_extract.py:187: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  "started_ts": datetime.utcfromtimestamp(started).isoformat() + "Z",
+/home/zeus/content/sepsis/lightning-ai-trial/src/extract/run_extract.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "ended_ts": datetime.utcnow().isoformat() + "Z",
+
+[done] manifest -> /teamspace/studios/this_studio/sepsis/lightning-ai-trial/runs/f183d790-30b5-48ac-8fb5-6754d26e3e48/manifest.json

@@ -1,0 +1,82 @@
+[run]  Baloch_2022
+[run]  Baloch_2022
+[done] Baloch_2022: cohorts=1 rows=10
+[run]  Besen_2016
+[run]  Baloch_2022
+[done] Baloch_2022: cohorts=1 rows=13
+[run]  Besen_2016
+[fail] Besen_2016: errors=["predictor_extract Besen 2016 ICU Mortality Total Cohort: JSONDecodeError('Expecting property name enclosed in double quotes: line 14 column 30 (char 559)')"] — not checkpointed, will retry
+[run]  Bidart_2024
+[run]  Baloch_2022
+[fail] Baloch_2022: errors=["cohort_enum: TimeoutExpired(['curl', '-s', '--max-time', '600', 'http://localhost:11434/api/chat', '-d', '@-'], 600)"] — not checkpointed, will retry
+[run]  Besen_2016
+[fail] Besen_2016: errors=["cohort_enum: TimeoutExpired(['curl', '-s', '--max-time', '600', 'http://localhost:11434/api/chat', '-d', '@-'], 600)"] — not checkpointed, will retry
+[run]  Bidart_2024
+[fail] Bidart_2024: errors=["cohort_enum: TimeoutExpired(['curl', '-s', '--max-time', '600', 'http://localhost:11434/api/chat', '-d', '@-'], 600)"] — not checkpointed, will retry
+[run]  Cao_2021
+[run]  Baloch_2022
+[run]  Baloch_2022
+[run]  Baloch_2022
+[run]  Baloch_2022
+[run]  Baloch_2022
+[done] Baloch_2022: cohorts=1 rows=6
+[run]  Besen_2016
+[run]  Baloch_2022
+[run]  Baloch_2022
+[done] Baloch_2022: cohorts=1 rows=7
+[run]  Besen_2016
+[done] Besen_2016: cohorts=1 rows=36
+[run]  Bidart_2024
+[done] Bidart_2024: cohorts=0 rows=0
+[run]  Cao_2021
+[done] Cao_2021: cohorts=3 rows=5
+[run]  Chen_2021
+[done] Chen_2021: cohorts=1 rows=0
+[run]  Cilloniz_2019
+[done] Cilloniz_2019: cohorts=5 rows=29
+[run]  Holanda_2020
+[done] Holanda_2020: cohorts=1 rows=10
+[run]  Kochkin_2021
+[done] Kochkin_2021: cohorts=1 rows=2
+[run]  Koozi_2023
+[done] Koozi_2023: cohorts=1 rows=9
+[run]  Kozlov_2022
+[done] Kozlov_2022: cohorts=1 rows=2
+[run]  Li_2020
+[done] Li_2020: cohorts=1 rows=15
+[run]  Li_2024
+[done] Li_2024: cohorts=3 rows=0
+[run]  Liu_2019
+[done] Liu_2019: cohorts=6 rows=35
+[run]  Luo_2022
+[done] Luo_2022: cohorts=1 rows=17
+[run]  Park_2022
+[done] Park_2022: cohorts=4 rows=67
+[run]  Ren_2022
+[done] Ren_2022: cohorts=3 rows=23
+[run]  Roh_2019
+[done] Roh_2019: cohorts=2 rows=30
+[run]  Schlapbach_2018
+[done] Schlapbach_2018: cohorts=1 rows=27
+[run]  Suttapanit_2022
+[fail] Suttapanit_2022: errors=["predictor_extract Suttapanit 2022 Total Cohort: JSONDecodeError('Invalid control character at: line 119 column 120 (char 3965)')"] — not checkpointed, will retry
+[run]  Tang_2025
+[done] Tang_2025: cohorts=1 rows=5
+[run]  Tartaglia_2021
+[done] Tartaglia_2021: cohorts=1 rows=7
+[run]  Todi_2024
+[done] Todi_2024: cohorts=3 rows=95
+[run]  Varga_2024
+[done] Varga_2024: cohorts=1 rows=21
+[run]  Wang_2020
+[done] Wang_2020: cohorts=3 rows=24
+[run]  Wen_2019
+[done] Wen_2019: cohorts=1 rows=19
+[run]  Zhang_2019
+[done] Zhang_2019: cohorts=4 rows=17
+/home/zeus/content/sepsis/lightning-ai-trial/src/extract/run_extract.py:187: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  "started_ts": datetime.utcfromtimestamp(started).isoformat() + "Z",
+/home/zeus/content/sepsis/lightning-ai-trial/src/extract/run_extract.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "ended_ts": datetime.utcnow().isoformat() + "Z",
+
+[done] manifest -> /teamspace/studios/this_studio/sepsis/lightning-ai-trial/runs/24692824-efcb-46b3-92e4-3406e5332552/manifest.json

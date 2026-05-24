@@ -1,0 +1,47 @@
+{
+  "run_id": "04eb0201-eff2-4702-836c-9407a2b358cd",
+  "started_ts": "2026-05-24T19:24:57.024877Z",
+  "ended_ts": "2026-05-24T19:27:04.401935Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "qwen3.5:9b",
+  "model_verify": "qwen3.5:9b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Suttapanit_2022"
+  ],
+  "results": [
+    {
+      "file_stem": "Suttapanit_2022",
+      "run_id": "04eb0201-eff2-4702-836c-9407a2b358cd",
+      "n_cohorts": 1,
+      "n_rows": 4,
+      "verdict_counts": {
+        "ok": 2,
+        "partial": 0,
+        "reject": 3
+      },
+      "anchor_resolved": 5,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.029396,
+      "latency_ms_total": 127287,
+      "errors": []
+    }
+  ],
+  "totals": {
+    "n_cohorts": 1,
+    "n_rows": 4,
+    "cost_usd": 0.029396,
+    "latency_ms": 127287,
+    "verdict_counts": {
+      "ok": 2,
+      "partial": 0,
+      "reject": 3
+    }
+  }
+}

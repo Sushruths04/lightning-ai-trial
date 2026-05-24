@@ -1,0 +1,47 @@
+{
+  "run_id": "82c2790d-1428-4eec-8e4a-c233f27065d9",
+  "started_ts": "2026-05-24T19:14:51.783123Z",
+  "ended_ts": "2026-05-24T19:21:33.505285Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "qwen3.5:9b",
+  "model_verify": "qwen3.5:9b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Kozlov_2022"
+  ],
+  "results": [
+    {
+      "file_stem": "Kozlov_2022",
+      "run_id": "82c2790d-1428-4eec-8e4a-c233f27065d9",
+      "n_cohorts": 1,
+      "n_rows": 29,
+      "verdict_counts": {
+        "ok": 30,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 3,
+      "anchor_missed": 27,
+      "cost_usd_total": 0.007222,
+      "latency_ms_total": 399614,
+      "errors": []
+    }
+  ],
+  "totals": {
+    "n_cohorts": 1,
+    "n_rows": 29,
+    "cost_usd": 0.007222,
+    "latency_ms": 399614,
+    "verdict_counts": {
+      "ok": 30,
+      "partial": 0,
+      "reject": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "19f9b82e-ce97-4cc8-8731-c78ebd2d5bbc",
+  "started_ts": "2026-05-24T15:30:08.313833Z",
+  "ended_ts": "2026-05-24T15:33:17.740299Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "llama3.1:8b",
+  "model_verify": "llama3.1:8b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Luo_2022"
+  ],
+  "results": [
+    {
+      "file_stem": "Luo_2022",
+      "run_id": "19f9b82e-ce97-4cc8-8731-c78ebd2d5bbc",
+      "n_cohorts": 4,
+      "n_rows": 13,
+      "verdict_counts": {
+        "ok": 4,
+        "partial": 5,
+        "reject": 8
+      },
+      "anchor_resolved": 4,
+      "anchor_missed": 13,
+      "cost_usd_total": 0.08026900000000002,
+      "latency_ms_total": 186279,
+      "errors": [
+        "verify_row Luo 2022 MIMIC-IV Total Cohort: ValueError('verifier_llm: no JSON object found in response: \"Since the `claim` object is missing some information and there\\'s no provided source text to match it against, I\\'ll assume this as a starting point for analysis.\\\\n\\\\nTo continue with the problem, we need \"')"
+      ]
+    }
+  ],
+  "totals": {
+    "n_cohorts": 4,
+    "n_rows": 13,
+    "cost_usd": 0.080269,
+    "latency_ms": 186279,
+    "verdict_counts": {
+      "ok": 4,
+      "partial": 5,
+      "reject": 8
+    }
+  }
+}

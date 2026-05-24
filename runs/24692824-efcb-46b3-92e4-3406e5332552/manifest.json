@@ -1,0 +1,474 @@
+{
+  "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+  "started_ts": "2026-05-24T12:45:03.939915Z",
+  "ended_ts": "2026-05-24T15:10:17.452582Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "qwen3.5:9b",
+  "model_verify": "qwen3.5:9b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Baloch_2022",
+    "Besen_2016",
+    "Bidart_2024",
+    "Cao_2021",
+    "Chen_2021",
+    "Cilloniz_2019",
+    "Holanda_2020",
+    "Kochkin_2021",
+    "Koozi_2023",
+    "Kozlov_2022",
+    "Li_2020",
+    "Li_2024",
+    "Liu_2019",
+    "Luo_2022",
+    "Park_2022",
+    "Ren_2022",
+    "Roh_2019",
+    "Schlapbach_2018",
+    "Suttapanit_2022",
+    "Tang_2025",
+    "Tartaglia_2021",
+    "Todi_2024",
+    "Varga_2024",
+    "Wang_2020",
+    "Wen_2019",
+    "Zhang_2019"
+  ],
+  "results": [
+    {
+      "file_stem": "Baloch_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 7,
+      "verdict_counts": {
+        "ok": 8,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 8,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.039455000000000004,
+      "latency_ms_total": 370164,
+      "errors": []
+    },
+    {
+      "file_stem": "Besen_2016",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 36,
+      "verdict_counts": {
+        "ok": 11,
+        "partial": 11,
+        "reject": 15
+      },
+      "anchor_resolved": 37,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.13913199999999998,
+      "latency_ms_total": 547737,
+      "errors": []
+    },
+    {
+      "file_stem": "Bidart_2024",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 0,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 0,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.0,
+      "latency_ms_total": 40964,
+      "errors": []
+    },
+    {
+      "file_stem": "Cao_2021",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 3,
+      "n_rows": 5,
+      "verdict_counts": {
+        "ok": 5,
+        "partial": 1,
+        "reject": 2
+      },
+      "anchor_resolved": 8,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.024148000000000003,
+      "latency_ms_total": 113522,
+      "errors": []
+    },
+    {
+      "file_stem": "Chen_2021",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 0,
+        "reject": 1
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.005706999999999999,
+      "latency_ms_total": 27447,
+      "errors": []
+    },
+    {
+      "file_stem": "Cilloniz_2019",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 5,
+      "n_rows": 29,
+      "verdict_counts": {
+        "ok": 13,
+        "partial": 2,
+        "reject": 19
+      },
+      "anchor_resolved": 34,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.147137,
+      "latency_ms_total": 544284,
+      "errors": []
+    },
+    {
+      "file_stem": "Holanda_2020",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 10,
+      "verdict_counts": {
+        "ok": 10,
+        "partial": 0,
+        "reject": 1
+      },
+      "anchor_resolved": 11,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.057306,
+      "latency_ms_total": 181042,
+      "errors": []
+    },
+    {
+      "file_stem": "Kochkin_2021",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 2,
+      "verdict_counts": {
+        "ok": 3,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 3,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.00669,
+      "latency_ms_total": 65324,
+      "errors": []
+    },
+    {
+      "file_stem": "Koozi_2023",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 9,
+      "verdict_counts": {
+        "ok": 10,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 10,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.058592,
+      "latency_ms_total": 163221,
+      "errors": []
+    },
+    {
+      "file_stem": "Kozlov_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 2,
+      "verdict_counts": {
+        "ok": 3,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 2,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.007109,
+      "latency_ms_total": 72475,
+      "errors": []
+    },
+    {
+      "file_stem": "Li_2020",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 15,
+      "verdict_counts": {
+        "ok": 6,
+        "partial": 2,
+        "reject": 8
+      },
+      "anchor_resolved": 16,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.0881,
+      "latency_ms_total": 239481,
+      "errors": []
+    },
+    {
+      "file_stem": "Li_2024",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 3,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 0,
+        "reject": 3
+      },
+      "anchor_resolved": 3,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.019646,
+      "latency_ms_total": 63117,
+      "errors": []
+    },
+    {
+      "file_stem": "Liu_2019",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 6,
+      "n_rows": 35,
+      "verdict_counts": {
+        "ok": 12,
+        "partial": 6,
+        "reject": 23
+      },
+      "anchor_resolved": 40,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.22359199999999999,
+      "latency_ms_total": 698542,
+      "errors": []
+    },
+    {
+      "file_stem": "Luo_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 17,
+      "verdict_counts": {
+        "ok": 2,
+        "partial": 7,
+        "reject": 9
+      },
+      "anchor_resolved": 18,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.10677199999999999,
+      "latency_ms_total": 332622,
+      "errors": []
+    },
+    {
+      "file_stem": "Park_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 4,
+      "n_rows": 67,
+      "verdict_counts": {
+        "ok": 32,
+        "partial": 3,
+        "reject": 36
+      },
+      "anchor_resolved": 57,
+      "anchor_missed": 14,
+      "cost_usd_total": 0.304681,
+      "latency_ms_total": 1005321,
+      "errors": []
+    },
+    {
+      "file_stem": "Ren_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 3,
+      "n_rows": 23,
+      "verdict_counts": {
+        "ok": 7,
+        "partial": 3,
+        "reject": 16
+      },
+      "anchor_resolved": 26,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.11656100000000001,
+      "latency_ms_total": 373869,
+      "errors": []
+    },
+    {
+      "file_stem": "Roh_2019",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 2,
+      "n_rows": 30,
+      "verdict_counts": {
+        "ok": 14,
+        "partial": 4,
+        "reject": 14
+      },
+      "anchor_resolved": 30,
+      "anchor_missed": 2,
+      "cost_usd_total": 0.18827599999999992,
+      "latency_ms_total": 474431,
+      "errors": []
+    },
+    {
+      "file_stem": "Schlapbach_2018",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 27,
+      "verdict_counts": {
+        "ok": 25,
+        "partial": 1,
+        "reject": 2
+      },
+      "anchor_resolved": 28,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.026721,
+      "latency_ms_total": 337930,
+      "errors": []
+    },
+    {
+      "file_stem": "Suttapanit_2022",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 0,
+      "verdict_counts": {
+        "ok": 0,
+        "partial": 1,
+        "reject": 0
+      },
+      "anchor_resolved": 1,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.006058999999999999,
+      "latency_ms_total": 25588,
+      "errors": [
+        "predictor_extract Suttapanit 2022 Total Cohort: JSONDecodeError('Invalid control character at: line 119 column 120 (char 3965)')"
+      ]
+    },
+    {
+      "file_stem": "Tang_2025",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 5,
+      "verdict_counts": {
+        "ok": 3,
+        "partial": 0,
+        "reject": 3
+      },
+      "anchor_resolved": 5,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.033124,
+      "latency_ms_total": 113928,
+      "errors": []
+    },
+    {
+      "file_stem": "Tartaglia_2021",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 7,
+      "verdict_counts": {
+        "ok": 8,
+        "partial": 0,
+        "reject": 0
+      },
+      "anchor_resolved": 8,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.005745,
+      "latency_ms_total": 113404,
+      "errors": []
+    },
+    {
+      "file_stem": "Todi_2024",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 3,
+      "n_rows": 95,
+      "verdict_counts": {
+        "ok": 57,
+        "partial": 13,
+        "reject": 28
+      },
+      "anchor_resolved": 78,
+      "anchor_missed": 20,
+      "cost_usd_total": 0.4109270000000001,
+      "latency_ms_total": 1280815,
+      "errors": []
+    },
+    {
+      "file_stem": "Varga_2024",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 21,
+      "verdict_counts": {
+        "ok": 10,
+        "partial": 5,
+        "reject": 7
+      },
+      "anchor_resolved": 22,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.12176499999999998,
+      "latency_ms_total": 329512,
+      "errors": []
+    },
+    {
+      "file_stem": "Wang_2020",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 3,
+      "n_rows": 24,
+      "verdict_counts": {
+        "ok": 8,
+        "partial": 2,
+        "reject": 17
+      },
+      "anchor_resolved": 26,
+      "anchor_missed": 1,
+      "cost_usd_total": 0.135432,
+      "latency_ms_total": 490399,
+      "errors": []
+    },
+    {
+      "file_stem": "Wen_2019",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 1,
+      "n_rows": 19,
+      "verdict_counts": {
+        "ok": 19,
+        "partial": 0,
+        "reject": 1
+      },
+      "anchor_resolved": 20,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.03541,
+      "latency_ms_total": 328666,
+      "errors": []
+    },
+    {
+      "file_stem": "Zhang_2019",
+      "run_id": "24692824-efcb-46b3-92e4-3406e5332552",
+      "n_cohorts": 4,
+      "n_rows": 17,
+      "verdict_counts": {
+        "ok": 14,
+        "partial": 0,
+        "reject": 7
+      },
+      "anchor_resolved": 21,
+      "anchor_missed": 0,
+      "cost_usd_total": 0.055608,
+      "latency_ms_total": 300680,
+      "errors": []
+    }
+  ],
+  "totals": {
+    "n_cohorts": 51,
+    "n_rows": 502,
+    "cost_usd": 2.363695,
+    "latency_ms": 8634485,
+    "verdict_counts": {
+      "ok": 280,
+      "partial": 61,
+      "reject": 212
+    }
+  }
+}

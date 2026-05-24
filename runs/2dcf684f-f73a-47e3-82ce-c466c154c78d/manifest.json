@@ -1,0 +1,47 @@
+{
+  "run_id": "2dcf684f-f73a-47e3-82ce-c466c154c78d",
+  "started_ts": "2026-05-24T19:03:43.788261Z",
+  "ended_ts": "2026-05-24T19:14:50.626565Z",
+  "git_sha": "c4a47c786b7dfae7be665f1ad35669b40430a85b",
+  "pipeline_version": "0.1.0",
+  "schema_version": "1",
+  "model_extract": "qwen3.5:9b",
+  "model_verify": "qwen3.5:9b",
+  "prompt_hashes": {
+    "cohort_enum_v1.md": "d8e253fbbcb4",
+    "phenotype_v1.md": "bad7ffd54ab5",
+    "predictor_extract_v1.md": "bdf6185d5184"
+  },
+  "targets": [
+    "Cilloniz_2019"
+  ],
+  "results": [
+    {
+      "file_stem": "Cilloniz_2019",
+      "run_id": "2dcf684f-f73a-47e3-82ce-c466c154c78d",
+      "n_cohorts": 5,
+      "n_rows": 34,
+      "verdict_counts": {
+        "ok": 21,
+        "partial": 0,
+        "reject": 18
+      },
+      "anchor_resolved": 37,
+      "anchor_missed": 2,
+      "cost_usd_total": 0.131561,
+      "latency_ms_total": 665828,
+      "errors": []
+    }
+  ],
+  "totals": {
+    "n_cohorts": 5,
+    "n_rows": 34,
+    "cost_usd": 0.131561,
+    "latency_ms": 665828,
+    "verdict_counts": {
+      "ok": 21,
+      "partial": 0,
+      "reject": 18
+    }
+  }
+}
