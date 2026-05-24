@@ -151,6 +151,7 @@ def run_cohort_enum(
     if _is_ollama:
         paper_label = paper_id.replace("_", " ")
         sys_prompt_with_schema = (
+            "/no_think\n\n"
             f"IMPORTANT: The paper you are extracting from is '{paper_label}'. "
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
@@ -241,6 +242,8 @@ def run_predictor_extract(
         + "\n\nReturn ONLY valid JSON matching this JSON Schema:\n"
         + _schema_hint(PredictorExtractResponse)
     )
+    if _is_ollama:
+        sys_prompt_with_schema = "/no_think\n\n" + sys_prompt_with_schema
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
         {

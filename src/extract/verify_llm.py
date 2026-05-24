@@ -582,6 +582,9 @@ def run_llm_judge(
                 messages[0]["content"] = "\n\n".join(
                     b.get("text", "") for b in sys_blocks if isinstance(b, dict)
                 )
+            # Disable thinking mode — verifier just needs a verdict, not CoT.
+            if not messages[0]["content"].startswith("/no_think"):
+                messages[0]["content"] = "/no_think\n\n" + messages[0]["content"]
         resp_obj = _call_verify_llm(messages, model, **call_kwargs)
         latency_ms = int((time.time() - t0) * 1000)
 
