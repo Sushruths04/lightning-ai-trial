@@ -300,7 +300,7 @@ def run_predictor_extract(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 35_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 55_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("predictor_extract_v1.md")
     user_payload = {
@@ -405,7 +405,39 @@ def run_predictor_extract(
     # etc. inside string fields — valid UTF-8 but illegal bare in JSON).
     import re as _ctrl_re
     stripped = _ctrl_re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
-    raw_obj = json.loads(stripped)
+    try:
+        raw_obj = json.loads(stripped)
+    except json.JSONDecodeError:
+        # Partial JSON recovery: model truncated mid-array (context window hit).
+        # Find the last complete row object by scanning back from the end for
+        # a closing `},` or `}` that ends a complete array element, then
+        # inject `]}` to close the structure and recover completed rows.
+        _recovered = None
+        _rows_start = stripped.find('"rows"')
+        if _rows_start >= 0:
+            _bracket = stripped.find('[', _rows_start)
+            if _bracket >= 0:
+                _suffix = stripped[_bracket:]
+                # Find the last `},` or `}` followed by whitespace/newline/end
+                # that marks the end of a complete row object.
+                for _pat in ('},', '}\n', '} ', '}]', '},\n', '}, \n'):
+                    _last = _suffix.rfind(_pat)
+                    if _last >= 0:
+                        _candidate = stripped[:_bracket] + _suffix[:_last + 1] + ']}'
+                        try:
+                            _recovered = json.loads(_candidate)
+                            import sys as _sys
+                            print(
+                                f"[predictor_extract] recovered {len((_recovered.get('rows') or []))} rows "
+                                f"from truncated JSON (full response was {len(stripped)} chars)",
+                                file=_sys.stderr, flush=True,
+                            )
+                            break
+                        except json.JSONDecodeError:
+                            continue
+        if _recovered is None:
+            raise
+        raw_obj = _recovered
     if isinstance(raw_obj.get("rows"), list):
         raw_obj["rows"] = [
             _normalize_predictor_row(r, cohort.cohort_id)
