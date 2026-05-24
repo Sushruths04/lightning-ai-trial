@@ -136,7 +136,7 @@ def run_cohort_enum(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 25_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 35_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("cohort_enum_v1.md")
     user_payload = {
@@ -156,6 +156,16 @@ def run_cohort_enum(
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
             f"'Author 2001' or 'Smith 2024'.\n\n"
+            "CRITICAL — enumerate ALL distinct patient subgroups as SEPARATE cohorts. "
+            "Do NOT collapse multiple subgroups into one entry. Look specifically for:\n"
+            "  • Severity strata: sepsis vs septic shock; mild/moderate/severe\n"
+            "  • Setting strata: ICU vs ward vs ED vs community\n"
+            "  • Age strata: adult vs pediatric; age quartiles\n"
+            "  • Time strata: different enrollment periods or validation cohorts\n"
+            "  • Outcome strata: survivor vs non-survivor subgroups\n"
+            "  • External validation cohorts (often named after their data source)\n"
+            "If the paper analyzes 4 subgroups, output 4 cohort entries. "
+            "A single Total Cohort entry is only correct when the paper truly has one undivided population.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -185,6 +195,8 @@ def run_cohort_enum(
     if not stripped or not stripped.strip():
         raw_obj = {"cohorts": []}
     else:
+        import re as _ctrl_re2
+        stripped = _ctrl_re2.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
         try:
             raw_obj = json.loads(stripped)
         except json.JSONDecodeError:
@@ -227,7 +239,7 @@ def run_predictor_extract(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 25_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 35_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("predictor_extract_v1.md")
     user_payload = {
@@ -243,7 +255,15 @@ def run_predictor_extract(
         + _schema_hint(PredictorExtractResponse)
     )
     if _is_ollama:
-        sys_prompt_with_schema = "/no_think\n\n" + sys_prompt_with_schema
+        sys_prompt_with_schema = (
+            "/no_think\n\n"
+            "IMPORTANT — p_value field: If the paper reports an INEQUALITY "
+            "(e.g. 'p < 0.05', 'p ≤ 0.05', 'p < 0.001'), set p_value to null. "
+            "NEVER convert an inequality to its boundary (do NOT output 0.05 for 'p < 0.05'). "
+            "Only output a numeric p_value when the paper gives the exact value "
+            "(e.g. p = 0.023, p = 0.007).\n\n"
+            + sys_prompt_with_schema
+        )
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
         {
@@ -294,6 +314,10 @@ def run_predictor_extract(
         latency_ms += int((time.time() - t1) * 1000)
         raw = _check_resp(resp, "predictor_extract retry")
         stripped = _strip_fences(raw)
+    # Strip control characters that cause JSONDecodeError (model may emit \x01
+    # etc. inside string fields — valid UTF-8 but illegal bare in JSON).
+    import re as _ctrl_re
+    stripped = _ctrl_re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
     raw_obj = json.loads(stripped)
     if isinstance(raw_obj.get("rows"), list):
         raw_obj["rows"] = [
@@ -422,16 +446,43 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
         pv = pv[0] if pv else None
         row["p_value"] = pv
     if isinstance(pv, str):
-        cleaned = _re.sub(r"[^0-9.\-eE]", "", pv.lstrip("<>≤≥ "))
-        try:
-            row["p_value"] = float(cleaned)
-        except (ValueError, TypeError):
+        # If the paper only says "p < 0.05" (pure inequality), we cannot verify
+        # an exact value. Store None so the verifier doesn't reject it as a
+        # contradiction (claim says 0.05 but source says < 0.05).
+        if _re.match(r'^\s*[<>≤≥]\s*0?\.\d', pv):
             row["p_value"] = None
+        else:
+            cleaned = _re.sub(r"[^0-9.\-eE]", "", pv.lstrip("<>≤≥ "))
+            try:
+                row["p_value"] = float(cleaned)
+            except (ValueError, TypeError):
+                row["p_value"] = None
 
     # effect_value: handle list → take first element
     ev = row.get("effect_value")
     if isinstance(ev, list):
         row["effect_value"] = ev[0] if ev else None
+
+    # outcome_type: coerce free-text to the valid enum literals
+    _VALID_OUTCOME_TYPES = {"mortality", "readmission", "los", "organ_failure", "other"}
+    ot = row.get("outcome_type")
+    if isinstance(ot, str) and ot not in _VALID_OUTCOME_TYPES:
+        ot_lower = ot.lower()
+        if any(k in ot_lower for k in ("mortalit", "death", "surviv")):
+            row["outcome_type"] = "mortality"
+        elif any(k in ot_lower for k in ("readmit", "re-admit")):
+            row["outcome_type"] = "readmission"
+        elif any(k in ot_lower for k in ("length", " los", "stay")):
+            row["outcome_type"] = "los"
+        elif any(k in ot_lower for k in ("organ", "failure", "dysfunction", "aki", "ards")):
+            row["outcome_type"] = "organ_failure"
+        else:
+            row["outcome_type"] = "other"
+
+    # cutoff: schema requires string — coerce float/int to string
+    ct = row.get("cutoff")
+    if ct is not None and not isinstance(ct, str):
+        row["cutoff"] = str(ct)
 
     # effect_type: model sometimes emits "OR, AUROC" — take the first valid literal
     _VALID_EFFECT_TYPES = {"OR", "HR", "RR", "AUC", "AUROC", "cutoff", "mean_diff", "c_index", "other"}
@@ -483,6 +534,11 @@ def _normalize_predictor_row(row: dict, cohort_id: str) -> dict:
             row["anchor"]["text"] = ""
         if not row["anchor"].get("page"):
             row["anchor"]["page"] = 1
+        # bbox: schema expects a list [x0,y0,x1,y1] — model sometimes emits a
+        # dict {l,t,r,b}. Strip it entirely; the resolver overwrites it anyway.
+        bbox = row["anchor"].get("bbox")
+        if isinstance(bbox, dict):
+            row["anchor"]["bbox"] = None
 
     return row
 

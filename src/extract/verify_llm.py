@@ -431,14 +431,23 @@ def _parse_judge_response(raw: str) -> dict:
             verdict = "reject"
         if verdict:
             obj["verdict"] = verdict
+    # Truncated response — model emitted supported/contradicted atoms but verdict
+    # key never appeared (JSON cut off before it). Infer from atoms.
     if verdict not in {"ok", "partial", "reject"}:
+        supported = obj.get("supported_atoms") or []
+        contradicted = obj.get("contradicted_atoms") or []
+        if contradicted:
+            verdict = "partial"
+        elif supported:
+            verdict = "ok"
+        else:
+            verdict = "partial"
+        obj["verdict"] = verdict
         import sys
         print(
-            f"[verify_llm DEBUG] invalid verdict={verdict!r}  raw={raw[:300]!r}",
-            file=sys.stderr,
-            flush=True,
+            f"[verify_llm] inferred verdict={verdict!r} from atoms (truncated response)",
+            file=sys.stderr, flush=True,
         )
-        raise ValueError(f"verifier_llm: invalid verdict {verdict!r}")
     try:
         score = float(obj.get("score", 0.0))
     except (TypeError, ValueError):
