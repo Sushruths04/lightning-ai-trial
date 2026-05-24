@@ -133,9 +133,10 @@ def run_cohort_enum(
     model: str = MODEL_EXTRACT,
 ) -> tuple[list[StudyCohortOut], dict]:
     """Run stage-1 cohort enumeration. Returns (cohorts, llm_meta)."""
+    import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = 60_000 if _is_ollama else 200_000
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 25_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("cohort_enum_v1.md")
     user_payload = {
@@ -222,9 +223,10 @@ def run_predictor_extract(
     run_id: str,
     model: str = MODEL_EXTRACT,
 ) -> tuple[list[PredictorModelOut], dict]:
+    import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = 60_000 if _is_ollama else 200_000
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 25_000 if _is_ollama else 200_000))
 
     sys_prompt, prompt_id = _load_prompt("predictor_extract_v1.md")
     user_payload = {
