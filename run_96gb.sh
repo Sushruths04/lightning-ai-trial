@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO=/teamspace/studios/this_studio/sepsis
-MODEL=qwen3-next:80b
+MODEL=gemma4:31b
 
 cd "$REPO"
 source .venv/bin/activate
