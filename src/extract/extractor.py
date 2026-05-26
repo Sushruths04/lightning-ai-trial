@@ -681,7 +681,13 @@ def _strip_fences(s: str) -> str:
     """
     import re as _re
     s = s.strip()
-    s = _re.sub(r"<think>.*?</think>", "", s, flags=_re.DOTALL).strip()
+    # qwen3-next:80b emits thinking without an opening <think> tag — just a bare
+    # stream of reasoning that ends with </think>. The existing regex won't match.
+    # Slice after the last </think> first; fall back to regex for <think>...</think>.
+    if "</think>" in s:
+        s = s[s.rfind("</think>") + len("</think>"):].strip()
+    else:
+        s = _re.sub(r"<think>.*?</think>", "", s, flags=_re.DOTALL).strip()
     start = s.find("{")
     end = s.rfind("}")
     if start != -1 and end != -1 and end > start:
