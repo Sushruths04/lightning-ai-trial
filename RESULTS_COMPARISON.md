@@ -39,7 +39,7 @@
 | Li_2020 | 1 | 35 | pending | pending | running |
 | Li_2024 | 1 | 8 | pending | pending | running |
 | Liu_2019 | 3 | 35 | pending | pending | running |
-| Luo_2022 | 2 | 35 | TBD | TBD | in progress |
+| Luo_2022 | 2 | 35 | **4** | **71** | ✅ 2x more cohorts and rows than Claude |
 | Park_2022 | 3 | 87 | pending | pending | running |
 | Ren_2022 | 2 | 38 | pending | pending | running |
 | Roh_2019 | 2 | 58 | pending | pending | running |
