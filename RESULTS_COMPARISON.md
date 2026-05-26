@@ -30,7 +30,7 @@
 | Besen_2016 | 6 | 122 | **1** | **63** | ✅ Gemma correct — paper is 1 enrolled cohort (957 patients, one ICU). Claude over-split Sepsis-2/Sepsis-3 analytical classifications as separate cohorts |
 | Bidart_2024 | 2 | 50 | pending | pending | running |
 | Cao_2021 | 2 | 10 | pending | pending | running |
-| Chen_2021 | 3 | 11 | TBD | TBD | in progress |
+| Chen_2021 | 3 | 11 | **1** | **19** | Fewer cohorts but more rows extracted per cohort |
 | Cilloniz_2019 | 6 | 78 | **10** | TBD | ✅ Gemma found MORE cohorts than Claude after POPULATION SCAN fix |
 | Holanda_2020 | 2 | 23 | pending | pending | running |
 | Kochkin_2021 | 1 | 4 | pending | pending | running |
@@ -49,7 +49,7 @@
 | Tartaglia_2021 | 1 | 22 | pending | pending | running |
 | Todi_2024 | 5 | 131 | pending | pending | running |
 | Varga_2024 | 1 | 47 | pending | pending | running |
-| Wang_2020 | 3 | 41 | TBD | TBD | in progress |
+| Wang_2020 | 3 | 41 | **8** | **234** | ✅ Gemma found 8 cohorts vs Claude 3 — 5x more rows |
 | Wen_2019 | 2 | 45 | pending | pending | running |
 | Zhang_2019 | 5 | 47 | pending | pending | running |
 
