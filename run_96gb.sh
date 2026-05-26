@@ -1,26 +1,29 @@
 #!/bin/bash
-# Run full extraction on 96GB GPU with qwen3:72b.
-# Pull the model first if not already present.
+# Run full extraction on 96GB GPU with qwen3-next:80b.
+# NEVER run test-set papers: Gai_2022 Seymour_2016 Wang_2023 Zhang_2021
 set -euo pipefail
 
-cd /teamspace/studios/this_studio/sepsis/lightning-ai-trial
+REPO=/teamspace/studios/this_studio/sepsis
+MODEL=qwen3-next:80b
+
+cd "$REPO"
 source .venv/bin/activate
 
 export LLM_PROVIDER=ollama
-export MODEL_EXTRACT=qwen3:72b
-export MODEL_VERIFY=qwen3:72b
-export MODEL_VERIFY_LLM=qwen3:72b
+export MODEL_EXTRACT=$MODEL
+export MODEL_VERIFY=$MODEL
+export MODEL_VERIFY_LLM=$MODEL
 export PAYLOAD_CAP=200000
 
-echo "[setup] pulling qwen3:72b if not cached..."
-ollama pull qwen3:72b
+echo "[setup] checking model..."
+ollama list | grep -q "qwen3-next" || ollama pull $MODEL
 
 echo "[setup] warming up model..."
-curl -s --max-time 120 http://localhost:11434/api/generate \
-  -d '{"model":"qwen3:72b","prompt":"hello","stream":false}' > /dev/null
+curl -s --max-time 180 http://localhost:11434/api/generate \
+  -d "{\"model\":\"$MODEL\",\"prompt\":\"hello\",\"stream\":false,\"options\":{\"num_ctx\":512}}" > /dev/null
 echo "[setup] warm-up done"
 
-# Papers to run (5 at a time per policy; never run Gai_2022 Seymour_2016 Wang_2023 Zhang_2021)
+# Papers to run (5 at a time; never run test-set papers)
 PAPERS=(
     Besen_2016
     Cilloniz_2019

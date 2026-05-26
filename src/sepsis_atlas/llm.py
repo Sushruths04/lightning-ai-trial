@@ -94,16 +94,17 @@ def get_client() -> Any:
                         kwargs.pop("extra_body", {})
                         max_tokens = kwargs.pop("max_tokens", None)
 
-                        # Estimate token count from message char length (~3 chars/token).
-                        # For 96GB VRAM (qwen3:72b) the model supports 128k context and
-                        # the KV cache fits comfortably — allow up to 131072 tokens.
+                        # Context window sizing for 96GB VRAM + qwen3-next:80b (81.8GB weights).
+                        # Available for KV cache: 96 - 81.8 = ~14GB.
+                        # KV per token for 80B model ≈ 320KB → max safe ctx ≈ 45k tokens.
+                        # Cap at 40960 to leave Ollama overhead room.
                         # Output buffer of 24k tokens covers even the largest cohort tables.
                         _msg_chars = sum(
                             len(m.get("content", "") if isinstance(m.get("content"), str)
                                 else " ".join(b.get("text","") for b in m.get("content",[]) if isinstance(b,dict)))
                             for m in messages
                         )
-                        _ctx = min(131072, max(32768, _msg_chars // 3 + 24576))
+                        _ctx = min(40960, max(32768, _msg_chars // 3 + 24576))
                         body = {
                             "model": model,
                             "messages": messages,
