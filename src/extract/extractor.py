@@ -182,7 +182,7 @@ def run_cohort_enum(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 55_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 200_000))
 
     sys_prompt, prompt_id = _load_prompt("cohort_enum_v1.md")
     user_payload = {
@@ -300,7 +300,7 @@ def run_predictor_extract(
     import os as _os
     from sepsis_atlas.config import LLM_PROVIDER as _llm_provider
     _is_ollama = (_llm_provider or "").strip().lower() == "ollama"
-    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 55_000 if _is_ollama else 200_000))
+    _payload_cap = int(_os.environ.get("PAYLOAD_CAP", 200_000))
 
     sys_prompt, prompt_id = _load_prompt("predictor_extract_v1.md")
     user_payload = {
@@ -361,11 +361,10 @@ def run_predictor_extract(
     ]
     rf = _json_object_format()
     t0 = time.time()
-    # Cap output tokens for Ollama: prevents context-window overflow when the model
-    # tries to emit too many rows. 12000 tokens ≈ 35-50 rows, more than enough per cohort.
-    # Without this cap, qwen3.5:9b generated 19k tokens for Cilloniz Total Cohort,
-    # exceeding the 32768 context window and producing truncated/invalid JSON.
-    _max_tokens = 12000 if _is_ollama else None
+    # Cap output tokens for Ollama to prevent runaway generation.
+    # 24000 tokens ≈ 70-100 rows — enough for even the largest cohort table.
+    # qwen3:72b on 96GB has 128k context so no overflow risk; this is just a sanity cap.
+    _max_tokens = 24000 if _is_ollama else None
     resp = _call_predictor_extract(
         messages,
         model,

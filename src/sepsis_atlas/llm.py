@@ -94,15 +94,16 @@ def get_client() -> Any:
                         kwargs.pop("extra_body", {})
                         max_tokens = kwargs.pop("max_tokens", None)
 
-                        # Estimate token count from message char length (~4 chars/token).
-                        # Use a minimum of 32768 (qwen3.5:9b max) so large payloads
-                        # don't get silently truncated. num_predict=0 means unlimited.
+                        # Estimate token count from message char length (~3 chars/token).
+                        # For 96GB VRAM (qwen3:72b) the model supports 128k context and
+                        # the KV cache fits comfortably — allow up to 131072 tokens.
+                        # Output buffer of 24k tokens covers even the largest cohort tables.
                         _msg_chars = sum(
                             len(m.get("content", "") if isinstance(m.get("content"), str)
                                 else " ".join(b.get("text","") for b in m.get("content",[]) if isinstance(b,dict)))
                             for m in messages
                         )
-                        _ctx = min(32768, max(16384, _msg_chars // 3 + 4096))
+                        _ctx = min(131072, max(32768, _msg_chars // 3 + 24576))
                         body = {
                             "model": model,
                             "messages": messages,
@@ -113,11 +114,11 @@ def get_client() -> Any:
 
                         body_json = _json.dumps(body, ensure_ascii=False)
                         result = _sp.run(
-                            ["curl", "-s", "--max-time", "1200",
+                            ["curl", "-s", "--max-time", "1800",
                              f"{_OLLAMA_BASE}/api/chat",
                              "-d", "@-"],
                             input=body_json,
-                            capture_output=True, text=True, timeout=1200,
+                            capture_output=True, text=True, timeout=1800,
                         )
                         result.check_returncode()
                         data = _json.loads(result.stdout)
