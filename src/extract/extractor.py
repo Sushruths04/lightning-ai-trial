@@ -201,12 +201,18 @@ def run_cohort_enum(
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
             f"'Author 2001' or 'Smith 2024'.\n\n"
+            "MANDATORY FIRST STEP — before writing any JSON, output a plain-text block "
+            "starting with the line 'POPULATION SCAN:' that lists EVERY distinct numeric N "
+            "you can find anywhere in the paper (Methods, Results, Abstract, Tables, body text) "
+            "and the population it counts. Format each line as: N=<number> → <population name>. "
+            "This step is NOT optional. Do not skip directly to JSON.\n\n"
             "CRITICAL — enumerate ALL distinct patient subgroups as SEPARATE cohorts. "
             "Do NOT collapse multiple subgroups into one entry. Look specifically for:\n"
             "  • Dataset splits: derivation vs validation, training vs test, internal vs external\n"
             "  • Site splits: Hospital A vs Hospital B, multi-centre vs single-centre\n"
             "  • Setting splits: ICU vs ward vs ED vs community-acquired\n"
             "  • Severity splits: sepsis vs septic shock; mild/moderate/severe\n"
+            "  • Classification splits: Sepsis-2 vs Sepsis-3 subgroups, different diagnostic criteria\n"
             "  • Age splits: adult vs pediatric cohorts\n"
             "  • Time splits: different enrollment periods\n"
             "  • Exclusion-defined subsets: 'non-ICU subset', 'patients without X'\n"
@@ -220,6 +226,7 @@ def run_cohort_enum(
             "output a single Total Cohort entry covering all enrolled patients.\n\n"
             "CRITICAL — anchor.text: Must be the verbatim sentence or table row from the paper "
             "that describes this cohort's population size (N). Do NOT use only a section heading.\n\n"
+            "After the POPULATION SCAN block, output the JSON.\n\n"
             + sys_prompt_with_schema
         )
     if _is_ollama:
