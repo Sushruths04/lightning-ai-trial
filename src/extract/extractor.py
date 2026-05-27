@@ -337,37 +337,21 @@ def run_predictor_extract(
         + _schema_hint(PredictorExtractResponse)
     )
     if _is_ollama:
-        # Use regression tables + results text only — no full paper
-        sections = _split_sections(paper_json)
-        user_payload = {
-            "paper_id": paper_id,
-            "cohort_id": cohort.cohort_id,
-            "cohort_label": cohort.cohort_label,
-            "data_sets": cohort.data_sets,
-            "regression_tables": sections["regression_tables"],
-            "results_text": sections["results"][:6000],
-        }
-        sys_prompt_with_schema = (
-            "/no_think\n\n"
-            "IMPORTANT — p_value field: If the paper reports an INEQUALITY "
-            "(e.g. 'p < 0.05', 'p ≤ 0.05', 'p < 0.001'), set p_value to null. "
-            "NEVER convert an inequality to its boundary (do NOT output 0.05 for 'p < 0.05'). "
-            "Only output a numeric p_value when the paper gives the exact value "
-            "(e.g. p = 0.023, p = 0.007).\n\n"
-            "TABLE SCOPE RULE — you are given only the regression/survival analysis tables "
-            "from this paper (not Table 1 baseline characteristics). Extract rows ONLY from "
-            "these regression tables. Do NOT fabricate rows for variables not present in "
-            "the tables provided. Every row must come from a table or result sentence shown.\n\n"
-            + sys_prompt_with_schema
+        return _run_predictor_extract_per_table(
+            paper_json, cohort,
+            paper_id=paper_id, run_id=run_id, model=model,
+            sys_prompt=sys_prompt, prompt_id=prompt_id,
+            payload_cap=_payload_cap,
         )
+
     messages = [
         {"role": "system", "content": sys_prompt_with_schema},
         {
             "role": "user",
             "content": (
                 f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r}. "
-                "Only emit rows whose anchor text is from the regression tables or "
-                "results text provided. Return JSON.\n\n"
+                "Only emit rows whose anchor text is from the section/table reporting "
+                "this cohort. Return JSON.\n\n"
                 + json.dumps(user_payload)[:_payload_cap]
             ),
         },
@@ -386,9 +370,6 @@ def run_predictor_extract(
     latency_ms = int((time.time() - t0) * 1000)
     raw = _check_resp(resp, "predictor_extract")
     stripped = _strip_fences(raw)
-    # Guard: _strip_fences already extracts first {…}, but json.loads may still
-    # fail with "Extra data" if the model emitted two JSON objects back-to-back.
-    # json.JSONDecoder.raw_decode stops at the first complete object, so use it.
     if stripped:
         try:
             _obj, _ = json.JSONDecoder().raw_decode(stripped)
@@ -396,22 +377,6 @@ def run_predictor_extract(
                 stripped = json.dumps(_obj)
         except json.JSONDecodeError:
             pass
-    if _is_ollama and not stripped:
-        # Model exhausted token budget on <think> and returned no JSON.
-        # Retry once with /no_think to skip reasoning and get the answer directly.
-        import sys as _sys
-        print("[predictor_extract] empty response after stripping, retrying with /no_think", file=_sys.stderr, flush=True)
-        messages[0]["content"] = "/no_think\n\n" + messages[0]["content"]
-        t1 = time.time()
-        resp = _call_predictor_extract(
-            messages, model, response_format=rf, temperature=0,
-            run_id=run_id, paper_id=paper_id, prompt_id=prompt_id,
-        )
-        latency_ms += int((time.time() - t1) * 1000)
-        raw = _check_resp(resp, "predictor_extract retry")
-        stripped = _strip_fences(raw)
-    # Strip control characters that cause JSONDecodeError (model may emit \x01
-    # etc. inside string fields — valid UTF-8 but illegal bare in JSON).
     import re as _ctrl_re
     stripped = _ctrl_re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
     raw_obj = json.loads(stripped)
@@ -430,6 +395,175 @@ def run_predictor_extract(
         "cost_usd": float(
             getattr(getattr(resp, "usage", None), "total_cost", 0.0) or 0.0
         ),
+    }
+    return parsed.rows, meta
+
+
+def _run_predictor_extract_per_table(
+    paper_json: dict,
+    cohort,
+    *,
+    paper_id: str,
+    run_id: str,
+    model: str,
+    sys_prompt: str,
+    prompt_id: str,
+    payload_cap: int,
+) -> tuple[list, dict]:
+    """One LLM call per table chunk; chunks dispatched in parallel.
+
+    Fixes two bugs vs the single-call Ollama path:
+    - Cross-cohort leakage: each call gets a COHORT SCOPE RULE naming the target
+      cohort, so the model skips rows from other subgroups.
+    - Token overload: each chunk is ~2-4k chars instead of the full paper.
+
+    Chunks run in parallel via ThreadPoolExecutor (default 4 workers). Real GPU
+    parallelism requires OLLAMA_NUM_PARALLEL >= workers; without it Python
+    overhead is still eliminated. Set EXTRACT_PARALLEL_CHUNKS=1 for sequential.
+    """
+    import os as _os
+    import re as _ctrl_re
+    import sys as _sys
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    sections = _split_sections(paper_json)
+    tables = sections["regression_tables"]
+    results_text = sections["results"].strip()
+
+    chunks: list[dict] = []
+    for t in tables:
+        chunks.append({"type": "table", "caption": t["caption"],
+                        "page": t["page"], "content": t["markdown"]})
+    if results_text:
+        chunks.append({"type": "results_text", "content": results_text[:6000]})
+
+    # Fallback for non-English papers: no English keywords → regression_tables=[].
+    # Send all raw tables so the model still sees regression data.
+    if not chunks:
+        for t in paper_json.get("tables", []):
+            chunks.append({"type": "table", "caption": t.get("caption", ""),
+                            "page": t.get("page"),
+                            "content": (t.get("markdown") or "")[:4000]})
+
+    cohort_scope = (
+        f"COHORT SCOPE RULE — extract for cohort '{cohort.cohort_label}' "
+        f"(cohort_id='{cohort.cohort_id}') ONLY. Skip rows that clearly belong "
+        f"to a different cohort or subgroup. If the table does not separate by "
+        f"cohort, extract all rows normally."
+    )
+    sys_prompt_with_schema = (
+        "/no_think\n\n"
+        "IMPORTANT — p_value field: set p_value to null for inequalities like "
+        "'p < 0.05'. Only emit a numeric value when the paper gives the exact "
+        "value (e.g. p = 0.023).\n\n"
+        "TABLE SCOPE RULE — extract ONLY from the single chunk provided. "
+        "Return {\"rows\": []} if it has no regression/survival results.\n\n"
+        + cohort_scope + "\n\n"
+        + sys_prompt
+        + "\n\nReturn ONLY valid JSON matching this JSON Schema:\n"
+        + _schema_hint(PredictorExtractResponse)
+    )
+
+    rf = _json_object_format()
+    chunk_count = len(chunks)
+    max_workers = int(_os.environ.get("EXTRACT_PARALLEL_CHUNKS", 4))
+
+    def _process_chunk(args: tuple) -> tuple:
+        i, chunk = args
+        user_payload = {
+            "paper_id": paper_id,
+            "cohort_id": cohort.cohort_id,
+            "cohort_label": cohort.cohort_label,
+            "data_sets": cohort.data_sets,
+            "chunk_index": i,
+            "chunk_type": chunk["type"],
+            "chunk_caption": chunk.get("caption", ""),
+            "chunk_page": chunk.get("page"),
+            "chunk_content": chunk["content"],
+        }
+        messages = [
+            {"role": "system", "content": sys_prompt_with_schema},
+            {
+                "role": "user",
+                "content": (
+                    f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r} "
+                    f"from chunk {i+1}/{chunk_count}. Return JSON.\n\n"
+                    + json.dumps(user_payload)[:payload_cap]
+                ),
+            },
+        ]
+        t0 = time.time()
+        resp = _call_predictor_extract(
+            messages, model, response_format=rf, temperature=0,
+            run_id=run_id, paper_id=paper_id, prompt_id=prompt_id,
+        )
+        latency_ms = int((time.time() - t0) * 1000)
+        raw = _check_resp(resp, f"predictor_extract chunk {i}")
+        stripped = _strip_fences(raw)
+        if stripped:
+            try:
+                _obj, _ = json.JSONDecoder().raw_decode(stripped)
+                if isinstance(_obj, dict):
+                    stripped = json.dumps(_obj)
+            except json.JSONDecodeError:
+                pass
+        stripped = _ctrl_re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
+        chunk_obj = json.loads(stripped)
+        chunk_rows = [_normalize_predictor_row(r, cohort.cohort_id)
+                      for r in chunk_obj.get("rows", [])]
+        tin  = getattr(getattr(resp, "usage", None), "prompt_tokens", 0)
+        tout = getattr(getattr(resp, "usage", None), "completion_tokens", 0)
+        return i, chunk["type"], chunk_rows, tin, tout, latency_ms
+
+    results_by_idx: dict = {}
+    with ThreadPoolExecutor(max_workers=min(chunk_count, max_workers)) as ex:
+        futures = {ex.submit(_process_chunk, (i, chunk)): i
+                   for i, chunk in enumerate(chunks)}
+        for f in as_completed(futures):
+            idx = futures[f]
+            try:
+                i, ctype, chunk_rows, tin, tout, lat = f.result()
+                results_by_idx[i] = (ctype, chunk_rows, tin, tout, lat)
+            except Exception as e:
+                print(f"  [chunk {idx+1}/{chunk_count}] ERROR: {e}",
+                      file=_sys.stderr, flush=True)
+
+    all_rows: list = []
+    total_tokens_in = total_tokens_out = total_latency = 0
+    for i in sorted(results_by_idx):
+        ctype, chunk_rows, tin, tout, lat = results_by_idx[i]
+        all_rows.extend(chunk_rows)
+        total_tokens_in  += tin
+        total_tokens_out += tout
+        total_latency    += lat
+        print(f"  [chunk {i+1}/{chunk_count}] {ctype} → {len(chunk_rows)} rows", flush=True)
+
+    # Deduplicate identical (predictor, outcome, effect_type, effect_value) rows.
+    # Preserves univariate (effect_value=None) + multivariate (effect_value=OR).
+    seen: set = set()
+    deduped: list = []
+    for r in all_rows:
+        key = (
+            (r.get("predictors") or "").lower().strip(),
+            (r.get("outcome") or "").lower().strip(),
+            r.get("effect_type"),
+            r.get("effect_value"),
+        )
+        if key not in seen:
+            seen.add(key)
+            deduped.append(r)
+    if len(deduped) < len(all_rows):
+        print(f"  [dedup] {len(all_rows)} → {len(deduped)} rows", flush=True)
+    all_rows = deduped
+
+    parsed = PredictorExtractResponse.model_validate({"rows": all_rows})
+    meta = {
+        "model": model,
+        "prompt_id": prompt_id,
+        "latency_ms": total_latency,
+        "tokens_in": total_tokens_in,
+        "tokens_out": total_tokens_out,
+        "cost_usd": 0.0,
     }
     return parsed.rows, meta
 
