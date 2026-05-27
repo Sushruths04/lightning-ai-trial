@@ -157,34 +157,24 @@ def _split_sections(paper_json: dict) -> dict:
             results_parts.append(text)
 
     regression_tables = []
-    all_tables_as_fallback = []
     for t in tables:
         cap = (t.get("caption") or "").lower()
         md_preview = (t.get("markdown") or "")[:600].lower()
         combined = cap + " " + md_preview
         is_baseline = any(kw in cap for kw in _BASELINE_KEYWORDS)
         is_regression = any(kw in combined for kw in _REGRESSION_KEYWORDS)
-        entry = {
-            "caption": t.get("caption", ""),
-            "page": t.get("page"),
-            "markdown": (t.get("markdown") or "")[:4000],
-        }
         if is_regression and not is_baseline:
-            regression_tables.append(entry)
-        if not is_baseline:
-            all_tables_as_fallback.append(entry)
-
-    # Fallback: if no English keywords matched (e.g. non-English paper like Russian),
-    # include all non-baseline tables so the model still sees regression results.
-    if not regression_tables:
-        regression_tables = all_tables_as_fallback
+            regression_tables.append({
+                "caption": t.get("caption", ""),
+                "page": t.get("page"),
+                "markdown": (t.get("markdown") or "")[:4000],
+            })
 
     return {
         "abstract": "\n".join(abstract_parts)[:4000],
         "methods": "\n".join(methods_parts)[:10000],
         "results": "\n".join(results_parts)[:8000],
         "regression_tables": regression_tables,
-        "no_english_sections": not methods_parts and not results_parts,
     }
 
 
@@ -420,15 +410,16 @@ def _run_predictor_extract_per_table(
     prompt_id: str,
     payload_cap: int,
 ) -> tuple[list, dict]:
-    """Ollama path: extract one table at a time, merge rows.
+    """One LLM call per table chunk; chunks dispatched in parallel.
 
-    Each call receives a single table (~2-4k chars) instead of the full paper.
-    Eliminates hallucination from cross-table context bleed and works for
-    non-English papers where keyword detection fails.
+    Fixes two bugs vs the single-call Ollama path:
+    - Cross-cohort leakage: each call gets a COHORT SCOPE RULE naming the target
+      cohort, so the model skips rows from other subgroups.
+    - Token overload: each chunk is ~2-4k chars instead of the full paper.
 
-    Chunks are dispatched in parallel via ThreadPoolExecutor (default 4 workers).
-    Set env EXTRACT_PARALLEL_CHUNKS=1 to revert to sequential for debugging.
-    With Ollama, real GPU parallelism requires OLLAMA_NUM_PARALLEL >= workers.
+    Chunks run in parallel via ThreadPoolExecutor (default 4 workers). Real GPU
+    parallelism requires OLLAMA_NUM_PARALLEL >= workers; without it Python
+    overhead is still eliminated. Set EXTRACT_PARALLEL_CHUNKS=1 for sequential.
     """
     import os as _os
     import re as _ctrl_re
@@ -437,9 +428,8 @@ def _run_predictor_extract_per_table(
 
     sections = _split_sections(paper_json)
     tables = sections["regression_tables"]
-
-    # Always include results text as a chunk so body-text results aren't missed
     results_text = sections["results"].strip()
+
     chunks: list[dict] = []
     for t in tables:
         chunks.append({"type": "table", "caption": t["caption"],
@@ -447,35 +437,27 @@ def _run_predictor_extract_per_table(
     if results_text:
         chunks.append({"type": "results_text", "content": results_text[:6000]})
 
-    # If nothing found at all, fall back to sending all tables raw
+    # Fallback for non-English papers: no English keywords → regression_tables=[].
+    # Send all raw tables so the model still sees regression data.
     if not chunks:
-        raw_tables = paper_json.get("tables", [])
-        for t in raw_tables:
+        for t in paper_json.get("tables", []):
             chunks.append({"type": "table", "caption": t.get("caption", ""),
-                            "page": t.get("page"), "content": (t.get("markdown") or "")[:4000]})
+                            "page": t.get("page"),
+                            "content": (t.get("markdown") or "")[:4000]})
 
-    # COHORT SCOPE RULE: tell the model which cohort it's extracting for so it
-    # skips rows from other subgroups in the same table. Fixes the bug where
-    # a 3-cohort paper's single regression table was assigned identically to all
-    # 3 cohorts, inflating row counts 3×.
     cohort_scope = (
-        f"COHORT SCOPE RULE — you are extracting for cohort "
-        f"'{cohort.cohort_label}' (cohort_id='{cohort.cohort_id}') ONLY. "
-        f"If a row in this table clearly belongs to a DIFFERENT cohort or "
-        f"subgroup, skip it. Only include rows from the '{cohort.cohort_label}' "
-        f"analysis. If the table does not separate by cohort, extract all rows."
+        f"COHORT SCOPE RULE — extract for cohort '{cohort.cohort_label}' "
+        f"(cohort_id='{cohort.cohort_id}') ONLY. Skip rows that clearly belong "
+        f"to a different cohort or subgroup. If the table does not separate by "
+        f"cohort, extract all rows normally."
     )
-
     sys_prompt_with_schema = (
         "/no_think\n\n"
-        "IMPORTANT — p_value field: If the paper reports an INEQUALITY "
-        "(e.g. 'p < 0.05', 'p ≤ 0.05', 'p < 0.001'), set p_value to null. "
-        "NEVER convert an inequality to its boundary (do NOT output 0.05 for 'p < 0.05'). "
-        "Only output a numeric p_value when the paper gives the exact value "
-        "(e.g. p = 0.023, p = 0.007).\n\n"
-        "TABLE SCOPE RULE — extract rows ONLY from the single table or text chunk "
-        "provided below. Do NOT invent rows not present in this chunk. "
-        "If this chunk contains no regression/survival results, return {\"rows\": []}.\n\n"
+        "IMPORTANT — p_value field: set p_value to null for inequalities like "
+        "'p < 0.05'. Only emit a numeric value when the paper gives the exact "
+        "value (e.g. p = 0.023).\n\n"
+        "TABLE SCOPE RULE — extract ONLY from the single chunk provided. "
+        "Return {\"rows\": []} if it has no regression/survival results.\n\n"
         + cohort_scope + "\n\n"
         + sys_prompt
         + "\n\nReturn ONLY valid JSON matching this JSON Schema:\n"
@@ -505,7 +487,7 @@ def _run_predictor_extract_per_table(
                 "role": "user",
                 "content": (
                     f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r} "
-                    f"from this single chunk (chunk {i+1}/{chunk_count}). Return JSON.\n\n"
+                    f"from chunk {i+1}/{chunk_count}. Return JSON.\n\n"
                     + json.dumps(user_payload)[:payload_cap]
                 ),
             },
@@ -527,8 +509,8 @@ def _run_predictor_extract_per_table(
                 pass
         stripped = _ctrl_re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', stripped)
         chunk_obj = json.loads(stripped)
-        chunk_rows = chunk_obj.get("rows", [])
-        chunk_rows = [_normalize_predictor_row(r, cohort.cohort_id) for r in chunk_rows]
+        chunk_rows = [_normalize_predictor_row(r, cohort.cohort_id)
+                      for r in chunk_obj.get("rows", [])]
         tin  = getattr(getattr(resp, "usage", None), "prompt_tokens", 0)
         tout = getattr(getattr(resp, "usage", None), "completion_tokens", 0)
         return i, chunk["type"], chunk_rows, tin, tout, latency_ms
@@ -546,7 +528,6 @@ def _run_predictor_extract_per_table(
                 print(f"  [chunk {idx+1}/{chunk_count}] ERROR: {e}",
                       file=_sys.stderr, flush=True)
 
-    # Merge in original chunk order and accumulate totals
     all_rows: list = []
     total_tokens_in = total_tokens_out = total_latency = 0
     for i in sorted(results_by_idx):
@@ -557,9 +538,8 @@ def _run_predictor_extract_per_table(
         total_latency    += lat
         print(f"  [chunk {i+1}/{chunk_count}] {ctype} → {len(chunk_rows)} rows", flush=True)
 
-    # Deduplicate: same (predictor, outcome, effect_type, effect_value) within
-    # this cohort. Keeps distinct rows from univariate vs multivariate (different
-    # effect_value) while dropping exact re-extractions of the same number.
+    # Deduplicate identical (predictor, outcome, effect_type, effect_value) rows.
+    # Preserves univariate (effect_value=None) + multivariate (effect_value=OR).
     seen: set = set()
     deduped: list = []
     for r in all_rows:
@@ -573,8 +553,7 @@ def _run_predictor_extract_per_table(
             seen.add(key)
             deduped.append(r)
     if len(deduped) < len(all_rows):
-        print(f"  [dedup] {len(all_rows)} → {len(deduped)} rows (removed "
-              f"{len(all_rows) - len(deduped)} duplicates)", flush=True)
+        print(f"  [dedup] {len(all_rows)} → {len(deduped)} rows", flush=True)
     all_rows = deduped
 
     parsed = PredictorExtractResponse.model_validate({"rows": all_rows})
