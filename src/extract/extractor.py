@@ -113,6 +113,71 @@ def _slim_paper(paper_json: dict) -> dict:
     return {k: v for k, v in paper_json.items() if k not in ("full_text", "offsets")}
 
 
+_METHODS_HEADINGS = {
+    "abstract", "method", "methods", "material", "materials",
+    "patients", "study design", "study population", "statistical",
+    "data source", "subjects", "inclusion", "exclusion",
+}
+_REGRESSION_KEYWORDS = {
+    "logistic", "regression", "cox", "hazard", "odds ratio",
+    "univariate", "multivariate", "multivariable", "predictor",
+    "auroc", "auc", "c-index", "survival analysis", "binary logistic",
+    "independent predictor", "independent risk",
+    "95% ci", "hazard ratio", "odds ratio", " hr ", "| hr",
+    "model 1", "model 2", "adjusted or", "unadjusted",
+    "p value", "p-value", "β ", "beta ", "kaplan",
+}
+_BASELINE_KEYWORDS = {
+    "baseline characteristic", "demographic", "table 1", "clinical characteristic",
+    "patient characteristic", "enrolled patient",
+}
+
+
+def _split_sections(paper_json: dict) -> dict:
+    """Split paper into methods text + regression tables for focused extraction.
+
+    Returns dict with keys: abstract, methods, results, regression_tables.
+    regression_tables is a list of {caption, page, markdown} dicts for tables
+    that appear to contain regression/survival results (not Table 1 baseline).
+    """
+    sections = paper_json.get("sections", [])
+    tables = paper_json.get("tables", [])
+
+    abstract_parts, methods_parts, results_parts = [], [], []
+    for s in sections:
+        heading = (s.get("heading") or s.get("name") or "").lower()
+        text = s.get("text") or ""
+        if not text:
+            continue
+        if "abstract" in heading:
+            abstract_parts.append(text)
+        elif any(kw in heading for kw in _METHODS_HEADINGS):
+            methods_parts.append(text)
+        elif "result" in heading or "finding" in heading:
+            results_parts.append(text)
+
+    regression_tables = []
+    for t in tables:
+        cap = (t.get("caption") or "").lower()
+        md_preview = (t.get("markdown") or "")[:600].lower()
+        combined = cap + " " + md_preview
+        is_baseline = any(kw in cap for kw in _BASELINE_KEYWORDS)
+        is_regression = any(kw in combined for kw in _REGRESSION_KEYWORDS)
+        if is_regression and not is_baseline:
+            regression_tables.append({
+                "caption": t.get("caption", ""),
+                "page": t.get("page"),
+                "markdown": (t.get("markdown") or "")[:4000],
+            })
+
+    return {
+        "abstract": "\n".join(abstract_parts)[:4000],
+        "methods": "\n".join(methods_parts)[:10000],
+        "results": "\n".join(results_parts)[:8000],
+        "regression_tables": regression_tables,
+    }
+
+
 def _check_resp(resp, stage: str) -> str:
     """Raise a useful error when OpenRouter returns no choices (timeout etc.)."""
     if not getattr(resp, "choices", None):
@@ -150,22 +215,39 @@ def run_cohort_enum(
     )
     if _is_ollama:
         paper_label = paper_id.replace("_", " ")
+        sections = _split_sections(paper_json)
+        # Replace full paper payload with focused Methods+Abstract only
+        user_payload = {
+            "paper_id": paper_id,
+            "abstract": sections["abstract"],
+            "methods": sections["methods"],
+            "results_preview": sections["results"][:3000],
+            "regression_table_captions": [
+                t["caption"] for t in sections["regression_tables"]
+            ],
+        }
         sys_prompt_with_schema = (
             "/no_think\n\n"
             f"IMPORTANT: The paper you are extracting from is '{paper_label}'. "
             f"Every cohort_id you output MUST start with '{paper_label}' "
             f"(e.g. '{paper_label} Total Cohort'). Never use example names like "
             f"'Author 2001' or 'Smith 2024'.\n\n"
-            "CRITICAL — enumerate ALL distinct patient subgroups as SEPARATE cohorts. "
-            "Do NOT collapse multiple subgroups into one entry. Look specifically for:\n"
-            "  • Severity strata: sepsis vs septic shock; mild/moderate/severe\n"
-            "  • Setting strata: ICU vs ward vs ED vs community\n"
-            "  • Age strata: adult vs pediatric; age quartiles\n"
-            "  • Time strata: different enrollment periods or validation cohorts\n"
-            "  • Outcome strata: survivor vs non-survivor subgroups\n"
-            "  • External validation cohorts (often named after their data source)\n"
-            "If the paper analyzes 4 subgroups, output 4 cohort entries. "
-            "A single Total Cohort entry is only correct when the paper truly has one undivided population.\n\n"
+            "COHORT VALIDATION RULE — only emit a cohort if the paper reports SEPARATE "
+            "regression, logistic, Cox, or survival analysis results for it. A subgroup "
+            "that only appears in Table 1 (baseline characteristics) or is described as "
+            "a clinical characteristic of the enrolled population is NOT a separate cohort. "
+            "Ask for every candidate: 'Does this subgroup have its own regression table "
+            "or survival model?' If yes → emit it. If it only appears in baseline "
+            "characteristics → do NOT emit it as a separate cohort.\n\n"
+            "TEMPORAL DESCRIPTORS ARE NOT COHORTS — phrases like 'sepsis on admission', "
+            "'sepsis within 48h', 'early sepsis', 'late sepsis' that describe WHEN sepsis "
+            "was diagnosed (not a separately enrolled population) are NOT cohorts.\n\n"
+            "EXAMPLES of what IS a cohort: Total enrolled patients, Low/Regular/High HCT "
+            "subgroups (each with own Cox model), derivation vs validation split, "
+            "community-acquired vs hospital-acquired sepsis (each with own OR table).\n\n"
+            "EXAMPLES of what is NOT a cohort: survivors vs non-survivors (outcome split), "
+            "'sepsis on admission' timing descriptor, ICU subtype (MICU/SICU) when only "
+            "listed in Table 1 baseline characteristics without separate regression.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -255,6 +337,16 @@ def run_predictor_extract(
         + _schema_hint(PredictorExtractResponse)
     )
     if _is_ollama:
+        # Use regression tables + results text only — no full paper
+        sections = _split_sections(paper_json)
+        user_payload = {
+            "paper_id": paper_id,
+            "cohort_id": cohort.cohort_id,
+            "cohort_label": cohort.cohort_label,
+            "data_sets": cohort.data_sets,
+            "regression_tables": sections["regression_tables"],
+            "results_text": sections["results"][:6000],
+        }
         sys_prompt_with_schema = (
             "/no_think\n\n"
             "IMPORTANT — p_value field: If the paper reports an INEQUALITY "
@@ -262,6 +354,10 @@ def run_predictor_extract(
             "NEVER convert an inequality to its boundary (do NOT output 0.05 for 'p < 0.05'). "
             "Only output a numeric p_value when the paper gives the exact value "
             "(e.g. p = 0.023, p = 0.007).\n\n"
+            "TABLE SCOPE RULE — you are given only the regression/survival analysis tables "
+            "from this paper (not Table 1 baseline characteristics). Extract rows ONLY from "
+            "these regression tables. Do NOT fabricate rows for variables not present in "
+            "the tables provided. Every row must come from a table or result sentence shown.\n\n"
             + sys_prompt_with_schema
         )
     messages = [
@@ -270,8 +366,8 @@ def run_predictor_extract(
             "role": "user",
             "content": (
                 f"Extract predictor/model rows for cohort_id={cohort.cohort_id!r}. "
-                "Only emit rows whose anchor text is from the section/table reporting "
-                "this cohort. Return JSON.\n\n"
+                "Only emit rows whose anchor text is from the regression tables or "
+                "results text provided. Return JSON.\n\n"
                 + json.dumps(user_payload)[:_payload_cap]
             ),
         },
