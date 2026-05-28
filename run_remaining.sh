@@ -63,7 +63,7 @@ print(f'  [clean] {stem}: removed {deleted_pm} predictor rows, {deleted_sc} coho
 PYEOF
 }
 
-FIXUPS=(Baloch_2022 Kochkin_2021 Koozi_2023 Kozlov_2022 Wen_2019 Tartaglia_2021 Holanda_2020 Tang_2025 Li_2024 Luo_2022 Cao_2021)
+FIXUPS=(Baloch_2022 Kochkin_2021 Koozi_2023 Kozlov_2022 Wen_2019 Tartaglia_2021 Holanda_2020 Tang_2025 Li_2024 Luo_2022 Cao_2021 Park_2022 Li_2020)
 
 for p in "${FIXUPS[@]}"; do
     log "[fixup-clean] $p"
