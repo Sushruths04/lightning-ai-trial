@@ -170,11 +170,34 @@ def _split_sections(paper_json: dict) -> dict:
                 "markdown": (t.get("markdown") or "")[:4000],
             })
 
+    # Fallback: when standard sections are sparse (non-standard headings like Wen_2019),
+    # include all section text so Stage 1 isn't blind.
+    methods_text = "\n".join(methods_parts)
+    results_text = "\n".join(results_parts)
+    all_section_text = "\n".join(
+        (s.get("text") or "") for s in sections if (s.get("text") or "").strip()
+    )
+    # If standard methods+results are thin, provide all section text as fallback
+    if len(methods_text) + len(results_text) < 2000:
+        full_text_fallback = all_section_text[:8000]
+    else:
+        full_text_fallback = ""
+
+    # Fallback for regression tables: if none matched by caption/content keywords,
+    # include ALL tables (Baloch_2022 has no regression keywords in captions).
+    if not regression_tables:
+        regression_tables = [
+            {"caption": t.get("caption", ""), "page": t.get("page"),
+             "markdown": (t.get("markdown") or "")[:4000]}
+            for t in tables
+        ]
+
     return {
         "abstract": "\n".join(abstract_parts)[:4000],
-        "methods": "\n".join(methods_parts)[:10000],
-        "results": "\n".join(results_parts)[:8000],
+        "methods": methods_text[:10000],
+        "results": results_text[:8000],
         "regression_tables": regression_tables,
+        "full_text_fallback": full_text_fallback,
     }
 
 
@@ -226,6 +249,10 @@ def run_cohort_enum(
                 t["caption"] for t in sections["regression_tables"]
             ],
         }
+        # When standard sections are sparse, add full_text_fallback so Stage 1
+        # isn't blind (handles non-standard headings like Wen_2019, Baloch_2022).
+        if sections.get("full_text_fallback"):
+            user_payload["full_text_fallback"] = sections["full_text_fallback"]
         sys_prompt_with_schema = (
             "/no_think\n\n"
             f"IMPORTANT: The paper you are extracting from is '{paper_label}'. "
@@ -641,6 +668,18 @@ def _normalize_cohort_enum(obj) -> dict:
                 c["anchor"]["text"] = ""
             if not c["anchor"].get("page"):
                 c["anchor"]["page"] = 1
+
+    # Dedup cohorts by case-folded cohort_id — prevents Li_2020-style duplicates
+    # where Stage 1 emits "Low-risk group" and "Low-risk Group" as separate cohorts.
+    seen: set = set()
+    deduped = []
+    for c in obj["cohorts"]:
+        key = (c.get("cohort_id") or "").strip().lower()
+        if key not in seen:
+            seen.add(key)
+            deduped.append(c)
+    obj["cohorts"] = deduped
+
     return obj
 
 
