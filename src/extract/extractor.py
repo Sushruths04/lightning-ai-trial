@@ -446,10 +446,14 @@ def _run_predictor_extract_per_table(
                             "content": (t.get("markdown") or "")[:4000]})
 
     cohort_scope = (
-        f"COHORT SCOPE RULE — extract for cohort '{cohort.cohort_label}' "
-        f"(cohort_id='{cohort.cohort_id}') ONLY. Skip rows that clearly belong "
-        f"to a different cohort or subgroup. If the table does not separate by "
-        f"cohort, extract all rows normally."
+        f"COHORT SCOPE RULE — extract predictor rows for cohort '{cohort.cohort_label}' "
+        f"(cohort_id='{cohort.cohort_id}') ONLY.\n"
+        f"• In WIDE tables where each column represents a different cohort/subgroup: "
+        f"extract ALL predictor rows from the column for this cohort (e.g. Age, Albumin, "
+        f"Bilirubin … every predictor row in that column). Do NOT limit extraction to "
+        f"only the row whose label matches this cohort's name.\n"
+        f"• In tables not split by cohort/subgroup column: extract all rows normally.\n"
+        f"• Skip rows that unambiguously belong to a DIFFERENT cohort's column only."
     )
     sys_prompt_with_schema = (
         "/no_think\n\n"

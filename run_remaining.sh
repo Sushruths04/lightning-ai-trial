@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run remaining 15 papers + 6 fixup reruns
+# Run remaining papers — reordered: small/medium first, fixups, big papers last
 # NEVER run: Gai_2022 Seymour_2016 Wang_2023 Zhang_2021
 set -euo pipefail
 
@@ -22,10 +22,10 @@ curl -s --max-time 180 http://localhost:11434/api/generate \
   -d "{\"model\":\"$MODEL\",\"prompt\":\"hello\",\"stream\":false,\"options\":{\"num_ctx\":512}}" > /dev/null
 log 'warm-up done'
 
-# 15 remaining new papers (Roh_2019 will be skipped by checkpoint — already done)
+# Already-done papers first (checkpoint skips them); smaller new papers next; big papers moved to end
 PAPERS=(Roh_2019 Ren_2022 Schlapbach_2018 Cao_2021 Bidart_2024
         Wen_2019 Chen_2021 Liu_2019 Zhang_2019 Luo_2022
-        Wang_2020 Park_2022 Todi_2024 Besen_2016 Cilloniz_2019)
+        Park_2022 Todi_2024 Besen_2016)
 
 for p in "${PAPERS[@]}"; do
     log "[run] $p"
@@ -35,8 +35,8 @@ done
 
 # ---------------------------------------------------------------------------
 # Fixup reruns — delete existing dirty/empty rows first, then re-extract
-# Papers: cross-cohort leakage (Tartaglia, Holanda), Russian 0-row (Kochkin,
-#         Koozi, Kozlov), and Baloch (had pre-fix extraction, verify clean)
+# Papers: cross-cohort leakage (Tartaglia, Holanda, Tang_2025, Li_2024),
+#         Russian 0-row (Kochkin, Koozi, Kozlov), Baloch, Wen_2019 (missed cohorts)
 # ---------------------------------------------------------------------------
 log 'Starting fixup reruns...'
 
@@ -63,7 +63,7 @@ print(f'  [clean] {stem}: removed {deleted_pm} predictor rows, {deleted_sc} coho
 PYEOF
 }
 
-FIXUPS=(Baloch_2022 Kochkin_2021 Koozi_2023 Kozlov_2022 Wen_2019 Tartaglia_2021 Holanda_2020)
+FIXUPS=(Baloch_2022 Kochkin_2021 Koozi_2023 Kozlov_2022 Wen_2019 Tartaglia_2021 Holanda_2020 Tang_2025 Li_2024 Luo_2022)
 
 for p in "${FIXUPS[@]}"; do
     log "[fixup-clean] $p"
@@ -71,6 +71,19 @@ for p in "${FIXUPS[@]}"; do
     log "[fixup-run] $p"
     python -m extract.run_extract --paper "$p" --force 2>&1 | tee -a /tmp/run.log
     log "[done-fixup] $p"
+done
+
+# ---------------------------------------------------------------------------
+# Big multi-cohort papers last (Wang_2020 ~14 cohorts, Cilloniz_2019 ~15)
+# ---------------------------------------------------------------------------
+log 'Starting big papers...'
+
+BIG_PAPERS=(Wang_2020 Cilloniz_2019)
+
+for p in "${BIG_PAPERS[@]}"; do
+    log "[run] $p"
+    python -m extract.run_extract --paper "$p" 2>&1 | tee -a /tmp/run.log
+    log "[done] $p"
 done
 
 log 'ALL_DONE'
