@@ -452,7 +452,11 @@ def _run_predictor_extract_per_table(
         f"extract ALL predictor rows from the column for this cohort (e.g. Age, Albumin, "
         f"Bilirubin … every predictor row in that column). Do NOT limit extraction to "
         f"only the row whose label matches this cohort's name.\n"
-        f"• In tables not split by cohort/subgroup column: extract all rows normally.\n"
+        f"• In tables with NO subgroup column separation:\n"
+        f"  - If this cohort IS the total/overall population the table describes: extract all rows normally.\n"
+        f"  - If this cohort is a SUBGROUP/SUBSET and the table clearly covers the overall/total population "
+        f"without separating by subgroup: return {{\"rows\": []}} — do NOT copy the total cohort rows "
+        f"into this subgroup.\n"
         f"• Skip rows that unambiguously belong to a DIFFERENT cohort's column only."
     )
     sys_prompt_with_schema = (
