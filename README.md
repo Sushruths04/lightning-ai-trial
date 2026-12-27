@@ -1,10 +1,10 @@
-<img src="docs/media/header.webp" width="100%" alt="Sepsis Atlas. Medical papers, turned into a map you can question.">
+<img src="docs/media/header.webp" width="100%" alt="Sepsis Atlas. Connects warning signs of sepsis to patient outcomes.">
 
-**Sepsis moves fast, and the evidence is spread over many papers.** Sepsis Atlas reads them, pulls out which warning signs were linked to which outcomes, and keeps the source of every claim.
+Sepsis Atlas reads medical papers and records which warning signs were linked to which patient outcomes. Every claim keeps a link to its source.
 
 ## How it works
 
-<img src="docs/media/how-it-works.webp" width="100%" alt="1. Read: Papers are split into text and tables. 2. Extract: A language model pulls out warning signs and outcomes. 3. Verify: Each claim is checked against its source text. 4. Rank: A graph and database rank the signs.">
+<img src="docs/media/how-it-works.webp" width="100%" alt="Read: Papers are split into text and tables. Extract: A language model pulls out warning signs and outcomes. Verify: Each claim is checked against its source text. Rank: A graph and database rank the signs.">
 
 ## Why you can check it
 
